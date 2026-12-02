@@ -1,3 +1,47 @@
 # Realtime-Scene-Viewer
+Group project for GDPARCM (Parallel and distributed computing) at De La Salle University. 
 
 C++/OpenGL Scene Viewer used for streaming 3D scenes over the network and loads them onto multiple threads without dropping any frames.
+
+## Requirements
+- Windows 10 or 11 (64 bit)
+- Visual Studio 2022 with the Desktop development with C++ workload
+- GPU with OpenGL 3.3 support
+
+All dependencies are included in the repo.
+
+## Building
+1. Open `Realtime-Scene-Viewer.sln` in Visual Studio 2022
+2. Set the configuration to Debug or Release and the platform to x64
+3. Build the solution (Ctrl+Shift+B)
+
+## Running
+Run from Visual Studio with F5, or run `Bin\x64\<Configuration>\RealtimeSceneViewer.exe`. The Assets folder gets copied next to the exe when building.
+
+Models are loaded before the window opens. Debug is slower to load than Release. Errors are printed in the console.
+
+## Project structure
+```
+RealtimeSceneViewer/
+  Include/RSV/      headers
+  Source/RSV/       source files
+  Assets/Shaders/   shaders
+  Assets/Models/    obj models
+Vendor/             glad, tinyobjloader
+Bin/                build output
+Intermediate/       object files
+```
+
+## Libraries
+- [GLAD](https://glad.dav1d.de) (OpenGL 3.3 core)
+- Win32 and WGL from the Windows SDK for the window and OpenGL context
+- [Tiny OBJ Loader v2.0.0rc13](https://github.com/tinyobjloader/tinyobjloader), license in `Vendor/tinyobjloader/LICENSE`
+
+## Model credits
+| Model | Source |
+|---|---|
+| Stanford Bunny, Lucy | [Stanford 3D Scanning Repository](http://graphics.stanford.edu/data/3Dscanrep/), via [common-3d-test-models](https://github.com/alecjacobson/common-3d-test-models/tree/8a4f8642acaf43f9cd7b67858a1502e1055ef202) |
+| Utah Teapot | Martin Newell, via [common-3d-test-models](https://github.com/alecjacobson/common-3d-test-models/tree/8a4f8642acaf43f9cd7b67858a1502e1055ef202) |
+| Simple Cat | [Drummyfish on OpenGameArt](https://opengameart.org/node/97758), CC0 |
+| Dog Low Poly | [crownjoshua on OpenGameArt](https://opengameart.org/content/dog-low-poly-rigged), CC0 |
+Models are used for non-commercial school coursework only.
