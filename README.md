@@ -38,10 +38,34 @@ Intermediate/       object files
 - [Tiny OBJ Loader v2.0.0rc13](https://github.com/tinyobjloader/tinyobjloader), license in `Vendor/tinyobjloader/LICENSE`
 
 ## Model credits
-| Model | Source |
-|---|---|
-| Stanford Bunny, Lucy | [Stanford 3D Scanning Repository](http://graphics.stanford.edu/data/3Dscanrep/), via [common-3d-test-models](https://github.com/alecjacobson/common-3d-test-models/tree/8a4f8642acaf43f9cd7b67858a1502e1055ef202) |
-| Utah Teapot | Martin Newell, via [common-3d-test-models](https://github.com/alecjacobson/common-3d-test-models/tree/8a4f8642acaf43f9cd7b67858a1502e1055ef202) |
-| Simple Cat | [Drummyfish on OpenGameArt](https://opengameart.org/node/97758), CC0 |
-| Dog Low Poly | [crownjoshua on OpenGameArt](https://opengameart.org/content/dog-low-poly-rigged), CC0 |
+
+### Stanford Bunny
+| Author | Downloaded from | License |
+|---|---|---|
+| [Stanford 3D Scanning Repository](http://graphics.stanford.edu/data/3Dscanrep/) | [common-3d-test-models](https://github.com/alecjacobson/common-3d-test-models/tree/8a4f8642acaf43f9cd7b67858a1502e1055ef202) | Not stated |
+
+### Lucy
+| Author | Downloaded from | License |
+|---|---|---|
+| [Stanford 3D Scanning Repository](http://graphics.stanford.edu/data/3Dscanrep/) | [common-3d-test-models](https://github.com/alecjacobson/common-3d-test-models/tree/8a4f8642acaf43f9cd7b67858a1502e1055ef202) | Not stated |
+
+### Utah Teapot
+| Author | Downloaded from | License |
+|---|---|---|
+| Martin Newell | [common-3d-test-models](https://github.com/alecjacobson/common-3d-test-models/tree/8a4f8642acaf43f9cd7b67858a1502e1055ef202) | Not stated |
+
+### Simple Cat
+| Author | Downloaded from | License |
+|---|---|---|
+| Drummyfish | [OpenGameArt](https://opengameart.org/node/97758) | CC0 |
+
+### Dog Low Poly
+| Author | Downloaded from | License |
+|---|---|---|
+| crownjoshua | [OpenGameArt](https://opengameart.org/content/dog-low-poly-rigged) | CC0 |
+
 Models are used for non-commercial school coursework only.
+
+---
+
+This README was written and organized with the help of AI.
