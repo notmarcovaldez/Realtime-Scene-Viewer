@@ -90,18 +90,35 @@
     <ClCompile Include="Source\RSV\Graphics\Mesh.cpp" />
     <ClCompile Include="Source\RSV\Graphics\Renderer.cpp" />
     <ClCompile Include="Source\RSV\Graphics\Shader.cpp" />
+    <ClCompile Include="Source\RSV\ImGui\imgui.cpp" />
+    <ClCompile Include="Source\RSV\ImGui\imgui_demo.cpp" />
+    <ClCompile Include="Source\RSV\ImGui\imgui_draw.cpp" />
+    <ClCompile Include="Source\RSV\ImGui\imgui_impl_opengl3.cpp" />
+    <ClCompile Include="Source\RSV\ImGui\imgui_impl_win32.cpp" />
+    <ClCompile Include="Source\RSV\ImGui\imgui_tables.cpp" />
+    <ClCompile Include="Source\RSV\ImGui\imgui_widgets.cpp" />
     <ClCompile Include="Source\RSV\Resource\ObjLoader.cpp" />
     <ClCompile Include="Source\RSV\Scene\Camera.cpp" />
     <ClCompile Include="Source\RSV\Window\Win32\Win32Window.cpp" />
     <ClCompile Include="Source\RSV\UI\UIManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\..\..\Downloads\imgui-docking\backends\imgui_impl_opengl3_loader.h" />
     <ClInclude Include="Include\RSV\Core\BaseRunner.h" />
     <ClInclude Include="Include\RSV\Core\Core.h" />
     <ClInclude Include="Include\RSV\Graphics\Mesh.h" />
     <ClInclude Include="Include\RSV\Graphics\RenderObject.h" />
     <ClInclude Include="Include\RSV\Graphics\Renderer.h" />
     <ClInclude Include="Include\RSV\Graphics\Shader.h" />
+    <ClInclude Include="Include\RSV\ImGui\imconfig.h" />
+    <ClInclude Include="Include\RSV\ImGui\imgui.h" />
+    <ClInclude Include="Include\RSV\ImGui\imgui_impl_opengl3.h" />
+    <ClInclude Include="Include\RSV\ImGui\imgui_impl_opengl3_loader.h" />
+    <ClInclude Include="Include\RSV\ImGui\imgui_impl_win32.h" />
+    <ClInclude Include="Include\RSV\ImGui\imgui_internal.h" />
+    <ClInclude Include="Include\RSV\ImGui\imstb_rectpack.h" />
+    <ClInclude Include="Include\RSV\ImGui\imstb_textedit.h" />
+    <ClInclude Include="Include\RSV\ImGui\imstb_truetype.h" />
     <ClInclude Include="Include\RSV\Math\MathUtility.h" />
     <ClInclude Include="Include\RSV\Math\Matrix4x4.h" />
     <ClInclude Include="Include\RSV\Math\Vec3.h" />

@@ -1,7 +1,14 @@
 #include <RSV/Core/BaseRunner.h>
 #include <RSV/Math/MathUtility.h>
 #include <RSV/Resource/ObjLoader.h>
+
+//Libraries
 #include <iostream>
+#include <windows.h>
+#include <RSV/ImGui/imgui.h>
+//#include <RSV/ImGui/imgui_impl_glfw.h>
+#include <RSV/ImGui/imgui_impl_opengl3.h>
+#include <RSV/ImGui/imgui_impl_win32.h>
 
 using namespace rsv;
 
@@ -13,6 +20,24 @@ rsv::BaseRunner::BaseRunner() :
 	m_shader = std::make_unique<Shader>("Assets/Shaders/basic.vert", "Assets/Shaders/basic.frag");
 	CreateScene();
 	m_window.Show();
+
+	IMGUI_CHECKVERSION();
+	ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO();
+	(void)io;
+	//Win32 Initialize
+	ImGui_ImplWin32_Init(static_cast<HWND>(m_window.GetHandle()));
+
+	//OpenGL Initialize
+	ImGui_ImplOpenGL3_Init("#version 330");
+
+	ImGui::StyleColorsClassic();
+	//ImGui::StyleColorsDark();
+	//Docking windows intialize
+	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 }
 
 void rsv::BaseRunner::Run()

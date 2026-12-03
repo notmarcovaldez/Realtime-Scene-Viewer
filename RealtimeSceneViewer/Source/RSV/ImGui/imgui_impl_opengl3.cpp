@@ -135,9 +135,9 @@
 #define _CRT_SECURE_NO_WARNINGS
 #endif
 
-#include "imgui.h"
+#include <RSV/ImGui/imgui.h>
 #ifndef IMGUI_DISABLE
-#include "imgui_impl_opengl3.h"
+#include <RSV/ImGui/imgui_impl_opengl3.h>
 #include <stdio.h>
 #include <stdint.h>     // intptr_t
 #if defined(__APPLE__)
@@ -192,7 +192,7 @@
 // Changes to this backend using new APIs should be accompanied by a regenerated stripped loader version.
 #define IMGL3W_IMPL
 #define IMGUI_IMPL_OPENGL_LOADER_IMGL3W
-#include "imgui_impl_opengl3_loader.h"
+#include <RSV/ImGui/imgui_impl_opengl3_loader.h>
 #endif
 #ifndef GL_LOWER_LEFT
 #define GL_LOWER_LEFT 0x8CA1
