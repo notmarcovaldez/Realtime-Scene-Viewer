@@ -93,6 +93,7 @@
     <ClCompile Include="Source\RSV\Resource\ObjLoader.cpp" />
     <ClCompile Include="Source\RSV\Scene\Camera.cpp" />
     <ClCompile Include="Source\RSV\Window\Win32\Win32Window.cpp" />
+    <ClCompile Include="Source\RSV\UI\UIManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Include\RSV\Core\BaseRunner.h" />
@@ -107,6 +108,7 @@
     <ClInclude Include="Include\RSV\Resource\ObjLoader.h" />
     <ClInclude Include="Include\RSV\Scene\Camera.h" />
     <ClInclude Include="Include\RSV\Window\Window.h" />
+    <ClInclude Include="Include\RSV\UI\UIManager.h" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="Assets\**\*.*">

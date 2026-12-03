@@ -118,5 +118,11 @@
     <CopyFileToFolders Include="Assets\**\*.*">
       <Filter>Assets</Filter>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
   </ItemGroup>
 </Project>
