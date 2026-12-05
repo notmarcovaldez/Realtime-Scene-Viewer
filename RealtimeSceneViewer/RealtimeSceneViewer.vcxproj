@@ -103,6 +103,7 @@
     <ClCompile Include="Source\RSV\Window\Win32\Win32Window.cpp" />
     <ClCompile Include="Source\RSV\UI\UIManager.cpp" />
     <ClCompile Include="Source\RSV\UI\Panels\UIScenePanel.cpp" />
+    <ClCompile Include="Source\RSV\UI\Panels\UIFPSCounter.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\..\..\Downloads\imgui-docking\backends\imgui_impl_opengl3_loader.h" />
@@ -130,6 +131,7 @@
     <ClInclude Include="Include\RSV\Window\Window.h" />
     <ClInclude Include="Include\RSV\UI\UIManager.h" />
     <ClInclude Include="Include\RSV\UI\Panels\UIScenePanel.h" />
+    <ClInclude Include="Include\RSV\UI\Panels\UIFPSCounter.h" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="Assets\**\*.*">

@@ -5,6 +5,7 @@
 
 //UI Windows
 #include <RSV/UI/Panels/UIScenePanel.h>
+#include <RSV/UI/Panels/UIFPSCounter.h>
 
 using namespace rsv;
 
@@ -84,6 +85,12 @@ void rsv::BaseRunner::CreateScene()
 void rsv::BaseRunner::CreateUI()
 {
 	m_uiManager.AddUIElement(std::make_unique<UIScenePanel>());
+	
+	m_uiManager.AddUIElement(std::make_unique<UIFPSCounter>(
+		1.5f,	//Font Scale
+		20.0f,	//Padding
+		false	//If on left side
+	));
 }
 
 void rsv::BaseRunner::Update(f32 deltaTime)

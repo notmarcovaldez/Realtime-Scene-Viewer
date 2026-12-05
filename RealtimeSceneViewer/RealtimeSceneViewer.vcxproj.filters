@@ -85,6 +85,7 @@
     <ClCompile Include="Source\RSV\UI\UIManager.cpp" />
     <ClCompile Include="Source\RSV\UI\AUIElement.cpp" />
     <ClCompile Include="Source\RSV\UI\Panels\UIScenePanel.cpp" />
+    <ClCompile Include="Source\RSV\UI\Panels\UIFPSCounter.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Include\RSV\Core\BaseRunner.h">
@@ -136,6 +137,7 @@
     <ClInclude Include="Include\RSV\UI\UIManager.h" />
     <ClInclude Include="Include\RSV\UI\AUIElement.h" />
     <ClInclude Include="Include\RSV\UI\Panels\UIScenePanel.h" />
+    <ClInclude Include="Include\RSV\UI\Panels\UIFPSCounter.h" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="Assets\**\*.*">
