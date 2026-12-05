@@ -88,7 +88,7 @@ void rsv::BaseRunner::CreateUI()
 	
 	m_uiManager.AddUIElement(std::make_unique<UIFPSCounter>(
 		1.5f,	//Font Scale
-		20.0f,	//Padding
+		25.0f,	//Padding
 		false	//If on left side
 	));
 }
