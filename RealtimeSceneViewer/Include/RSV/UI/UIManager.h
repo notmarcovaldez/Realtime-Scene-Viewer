@@ -1,21 +1,29 @@
 #pragma once
 
-#include <RSV/ImGui/imgui.h>
-//#include <RSV/ImGui/imgui_impl_glfw.h>
-#include <RSV/ImGui/imgui_impl_opengl3.h>
 #include <RSV/Window/Window.h>
+#include <RSV/UI/AUIElement.h>
+#include <vector>
+#include <memory>
 
 namespace rsv
 {
 	class UIManager
 	{
 		public:
-			UIManager();
+			//CONSTRUCTOR
+			explicit UIManager(Window& window);
 
+			//FUNCTIONS
 			void NewFrame();
-			void Render();
+			void RenderUI();
 
-		//private:
-			//Window& m_window;
+			void AddUIElement(std::unique_ptr<AUIElement> uiElementToAdd);
+			
+			//DESTRUCTOR
+			~UIManager();
+
+		private:
+			Window& m_window;
+			std::vector<std::unique_ptr<AUIElement>> m_UIElements;
 	};
 }

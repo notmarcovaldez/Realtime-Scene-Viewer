@@ -5,6 +5,11 @@
 #include <RSV/Window/Window.h>
 #include <stdexcept>
 
+//For IMGUI
+#include <RSV/ImGui/imgui.h>
+#include <RSV/ImGui/imgui_impl_win32.h>
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND handle, UINT message, WPARAM wParam, LPARAM lParam);
+
 using namespace rsv;
 
 using CreateContextAttribsFunction = HGLRC(WINAPI*)(HDC, HGLRC, const int*);
@@ -17,6 +22,11 @@ constexpr int WGL_CONTEXT_CORE_PROFILE_BIT_ARB = 0x00000001;
 
 static LRESULT CALLBACK WindowProcedure(HWND handle, UINT message, WPARAM wParam, LPARAM lParam)
 {
+	if (ImGui_ImplWin32_WndProcHandler(handle, message, wParam, lParam))
+	{
+		return true;
+	}
+
 	switch (message)
 	{
 		case WM_CLOSE:

@@ -85,6 +85,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\Vendor\glad\src\glad.c" />
+    <ClCompile Include="Source\RSV\UI\AUIElement.cpp" />
     <ClCompile Include="Source\main.cpp" />
     <ClCompile Include="Source\RSV\Core\BaseRunner.cpp" />
     <ClCompile Include="Source\RSV\Graphics\Mesh.cpp" />
@@ -101,9 +102,11 @@
     <ClCompile Include="Source\RSV\Scene\Camera.cpp" />
     <ClCompile Include="Source\RSV\Window\Win32\Win32Window.cpp" />
     <ClCompile Include="Source\RSV\UI\UIManager.cpp" />
+    <ClCompile Include="Source\RSV\UI\Panels\UIScenePanel.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\..\..\Downloads\imgui-docking\backends\imgui_impl_opengl3_loader.h" />
+    <ClInclude Include="Include\RSV\UI\AUIElement.h" />
     <ClInclude Include="Include\RSV\Core\BaseRunner.h" />
     <ClInclude Include="Include\RSV\Core\Core.h" />
     <ClInclude Include="Include\RSV\Graphics\Mesh.h" />
@@ -126,6 +129,7 @@
     <ClInclude Include="Include\RSV\Scene\Camera.h" />
     <ClInclude Include="Include\RSV\Window\Window.h" />
     <ClInclude Include="Include\RSV\UI\UIManager.h" />
+    <ClInclude Include="Include\RSV\UI\Panels\UIScenePanel.h" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="Assets\**\*.*">

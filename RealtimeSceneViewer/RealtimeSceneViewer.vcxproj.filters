@@ -75,6 +75,16 @@
     <ClCompile Include="Source\RSV\Window\Win32\Win32Window.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
+    <ClCompile Include="Source\RSV\ImGui\imgui.cpp" />
+    <ClCompile Include="Source\RSV\ImGui\imgui_demo.cpp" />
+    <ClCompile Include="Source\RSV\ImGui\imgui_draw.cpp" />
+    <ClCompile Include="Source\RSV\ImGui\imgui_impl_opengl3.cpp" />
+    <ClCompile Include="Source\RSV\ImGui\imgui_impl_win32.cpp" />
+    <ClCompile Include="Source\RSV\ImGui\imgui_tables.cpp" />
+    <ClCompile Include="Source\RSV\ImGui\imgui_widgets.cpp" />
+    <ClCompile Include="Source\RSV\UI\UIManager.cpp" />
+    <ClCompile Include="Source\RSV\UI\AUIElement.cpp" />
+    <ClCompile Include="Source\RSV\UI\Panels\UIScenePanel.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Include\RSV\Core\BaseRunner.h">
@@ -113,11 +123,30 @@
     <ClInclude Include="Include\RSV\Window\Window.h">
       <Filter>Include\Window</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\..\Downloads\imgui-docking\backends\imgui_impl_opengl3_loader.h" />
+    <ClInclude Include="Include\RSV\ImGui\imconfig.h" />
+    <ClInclude Include="Include\RSV\ImGui\imgui.h" />
+    <ClInclude Include="Include\RSV\ImGui\imgui_impl_opengl3.h" />
+    <ClInclude Include="Include\RSV\ImGui\imgui_impl_opengl3_loader.h" />
+    <ClInclude Include="Include\RSV\ImGui\imgui_impl_win32.h" />
+    <ClInclude Include="Include\RSV\ImGui\imgui_internal.h" />
+    <ClInclude Include="Include\RSV\ImGui\imstb_rectpack.h" />
+    <ClInclude Include="Include\RSV\ImGui\imstb_textedit.h" />
+    <ClInclude Include="Include\RSV\ImGui\imstb_truetype.h" />
+    <ClInclude Include="Include\RSV\UI\UIManager.h" />
+    <ClInclude Include="Include\RSV\UI\AUIElement.h" />
+    <ClInclude Include="Include\RSV\UI\Panels\UIScenePanel.h" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="Assets\**\*.*">
       <Filter>Assets</Filter>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
     <CopyFileToFolders Include="Assets\**\*.*" />
     <CopyFileToFolders Include="Assets\**\*.*" />
     <CopyFileToFolders Include="Assets\**\*.*" />

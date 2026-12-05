@@ -1,43 +1,23 @@
 #include <RSV/Core/BaseRunner.h>
 #include <RSV/Math/MathUtility.h>
 #include <RSV/Resource/ObjLoader.h>
-
-//Libraries
 #include <iostream>
-#include <windows.h>
-#include <RSV/ImGui/imgui.h>
-//#include <RSV/ImGui/imgui_impl_glfw.h>
-#include <RSV/ImGui/imgui_impl_opengl3.h>
-#include <RSV/ImGui/imgui_impl_win32.h>
+
+//UI Windows
+#include <RSV/UI/Panels/UIScenePanel.h>
 
 using namespace rsv;
 
 rsv::BaseRunner::BaseRunner() :
 	m_window(WindowWidth, WindowHeight, "Realtime Scene Viewer"),
-	m_camera({ 0.0f, 4.0f, 9.0f }, { 0.0f, 1.0f, 0.0f }, MathUtility::ToRadians(45.0f), m_window.GetAspectRatio())
+	m_camera({ 0.0f, 4.0f, 9.0f }, { 0.0f, 1.0f, 0.0f }, MathUtility::ToRadians(45.0f), m_window.GetAspectRatio()),
+	m_uiManager(m_window)
 {
 	m_renderer.Initialize();
 	m_shader = std::make_unique<Shader>("Assets/Shaders/basic.vert", "Assets/Shaders/basic.frag");
 	CreateScene();
+	CreateUI();
 	m_window.Show();
-
-	IMGUI_CHECKVERSION();
-	ImGui::CreateContext();
-	ImGuiIO& io = ImGui::GetIO();
-	(void)io;
-	//Win32 Initialize
-	ImGui_ImplWin32_Init(static_cast<HWND>(m_window.GetHandle()));
-
-	//OpenGL Initialize
-	ImGui_ImplOpenGL3_Init("#version 330");
-
-	ImGui::StyleColorsClassic();
-	//ImGui::StyleColorsDark();
-	//Docking windows intialize
-	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
-	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
-	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 }
 
 void rsv::BaseRunner::Run()
@@ -101,6 +81,11 @@ void rsv::BaseRunner::CreateScene()
 	}
 }
 
+void rsv::BaseRunner::CreateUI()
+{
+	m_uiManager.AddUIElement(std::make_unique<UIScenePanel>());
+}
+
 void rsv::BaseRunner::Update(f32 deltaTime)
 {
 }
@@ -114,4 +99,7 @@ void rsv::BaseRunner::Render()
 	{
 		m_renderer.Draw(object, *m_shader, m_camera);
 	}
+	
+	m_uiManager.NewFrame();
+	m_uiManager.RenderUI();
 }
