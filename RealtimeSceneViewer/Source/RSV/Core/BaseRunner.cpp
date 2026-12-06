@@ -42,53 +42,32 @@ void rsv::BaseRunner::Run()
 
 void rsv::BaseRunner::CreateScene()
 {
-	m_meshes.push_back(std::make_unique<Mesh>(Mesh::CreatePlaneData(12.0f)));
+	m_meshes.push_back(std::make_unique<Mesh>(Mesh::CreatePlaneData(24.0f)));
 	m_meshes.back()->Upload();
 
+	//The ground stays visible for every scene view, the streamed scenes provide the objects.
 	RenderObject ground{};
 	ground.mesh = m_meshes.back().get();
 	ground.color = { 0.45f, 0.45f, 0.5f };
 	m_renderObjects.push_back(ground);
-
-	struct ModelPlacement
-	{
-		std::string name;
-		Matrix4x4 orientation;
-		Vec3 position;
-		f32 rotation;
-		f32 height;
-		Vec3 color;
-	};
-
-	const ModelPlacement placements[] =
-	{
-		{ "lucy", Matrix4x4::RotationX(MathUtility::ToRadians(-90.0f)), { -3.0f, 0.0f, 0.0f }, 180.0f, 2.6f, { 0.85f, 0.82f, 0.75f } },
-		{ "stanford-bunny", Matrix4x4::Identity(), { 0.0f, 0.0f, 0.5f }, 0.0f, 1.2f, { 0.5f, 0.8f, 0.45f } },
-		{ "teapot", Matrix4x4::Identity(), { 3.0f, 0.0f, 0.5f }, 30.0f, 0.9f, { 0.9f, 0.75f, 0.35f } },
-		{ "cat", Matrix4x4::Identity(), { 1.5f, 0.0f, 3.0f }, -60.0f, 1.3f, { 0.95f, 0.6f, 0.3f } },
-		{ "dog", Matrix4x4::Identity(), { -1.5f, 0.0f, 2.8f }, 60.0f, 1.1f, { 0.6f, 0.45f, 0.35f } }
-	};
-
-	for (const ModelPlacement& placement : placements)
-	{
-		std::cout << "Loading " << placement.name << std::endl;
-
-		m_meshes.push_back(std::make_unique<Mesh>(ObjLoader::Load("Assets/Models/" + placement.name + ".obj", placement.orientation)));
-		m_meshes.back()->Upload();
-
-		RenderObject object{};
-		object.mesh = m_meshes.back().get();
-		object.color = placement.color;
-		object.model = Matrix4x4::Translate(placement.position) * Matrix4x4::RotationY(MathUtility::ToRadians(placement.rotation)) * Matrix4x4::Scale(Vec3{ placement.height });
-		m_renderObjects.push_back(object);
-	}
 }
 
 void rsv::BaseRunner::CreateUI()
 {
-	auto scenePanel = std::make_unique<SceneStreamPanel>("127.0.0.1", NetworkClient::DefaultPort, 5);
+	auto scenePanel = std::make_unique<SceneStreamPanel>("127.0.0.1", NetworkClient::DefaultPort, SceneSlotCount);
+
 	scenePanel->SetSceneReadyCallback([this](DownloadedScene&& scene)
 	{
+		if (scene.sceneId >= SceneSlotCount)
+		{
+			return;
+		}
+
+		//A scene can be streamed again after an unload, never keep stale meshes around.
+		ClearSceneSlot(scene.sceneId);
+
+		SceneSlotRenderData& slot = m_sceneSlots[scene.sceneId];
+
 		for (DownloadedModelInstance& model : scene.models)
 		{
 			const std::filesystem::path path = model.WriteObjToFile("Assets/Models/_streamed");
@@ -113,24 +92,58 @@ void rsv::BaseRunner::CreateUI()
 			std::error_code error{};
 			std::filesystem::remove(path, error);
 
+			//Runs on the render thread right after ConsumeDownloadedScene(), so this is the only
+			//place where OpenGL buffers for a streamed scene are created.
 			mesh->Upload();
-			m_meshes.push_back(std::move(mesh));
 
 			RenderObject object{};
-			object.mesh = m_meshes.back().get();
+			object.mesh = mesh.get();
 			object.color = { 0.80f, 0.82f, 0.88f };
 			object.model = model.BuildModelMatrix();
-			m_renderObjects.push_back(object);
+
+			slot.renderObjects.push_back(object);
+			slot.meshes.push_back(std::move(mesh));
 		}
 	});
 
+	scenePanel->SetSceneUnloadedCallback([this](ui32 sceneId)
+	{
+		ClearSceneSlot(sceneId);
+	});
+
+	m_scenePanel = scenePanel.get();
 	m_uiManager.AddUIElement(std::move(scenePanel));
-	
+
 	m_uiManager.AddUIElement(std::make_unique<UIFPSCounter>(
 		1.5f,	//Font Scale
 		25.0f,	//Padding
 		false	//If on left side
 	));
+}
+
+void rsv::BaseRunner::ClearSceneSlot(ui32 sceneId)
+{
+	if (sceneId >= SceneSlotCount)
+	{
+		return;
+	}
+
+	SceneSlotRenderData& slot = m_sceneSlots[sceneId];
+	slot.renderObjects.clear();
+	slot.meshes.clear();
+}
+
+void rsv::BaseRunner::RenderSceneSlot(ui32 sceneId)
+{
+	if (sceneId >= SceneSlotCount)
+	{
+		return;
+	}
+
+	for (const RenderObject& object : m_sceneSlots[sceneId].renderObjects)
+	{
+		m_renderer.Draw(object, *m_shader, m_camera);
+	}
 }
 
 void rsv::BaseRunner::Update(f32 deltaTime)
@@ -146,7 +159,30 @@ void rsv::BaseRunner::Render()
 	{
 		m_renderer.Draw(object, *m_shader, m_camera);
 	}
-	
+
+	if (m_scenePanel != nullptr)
+	{
+		if (m_scenePanel->IsViewingAll())
+		{
+			//Only overlap the scenes once the whole set finished, the center bar covers the wait.
+			if (m_scenePanel->IsViewAllReady())
+			{
+				for (ui32 sceneId = 0; sceneId < SceneSlotCount; sceneId++)
+				{
+					RenderSceneSlot(sceneId);
+				}
+			}
+		}
+		else
+		{
+			const int selected = m_scenePanel->GetSelectedScene();
+			if (selected >= 0 && selected < static_cast<int>(SceneSlotCount) && m_scenePanel->IsSceneLoaded(static_cast<ui32>(selected)))
+			{
+				RenderSceneSlot(static_cast<ui32>(selected));
+			}
+		}
+	}
+
 	m_uiManager.NewFrame();
 	m_uiManager.RenderUI();
 }

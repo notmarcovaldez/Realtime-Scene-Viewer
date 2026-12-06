@@ -7,12 +7,15 @@
 #include <RSV/Graphics/Shader.h>
 #include <RSV/Scene/Camera.h>
 #include <RSV/UI/UIManager.h>
+#include <array>
 #include <chrono>
 #include <memory>
 #include <vector>
 
 namespace rsv
 {
+	class SceneStreamPanel;
+
 	class BaseRunner
 	{
 		public:
@@ -26,10 +29,21 @@ namespace rsv
 			void Run();
 
 		private:
+			static constexpr ui32 SceneSlotCount{ 5 };
+
+			//Owns the meshes streamed for one scene slot. Cleared when the slot is unloaded.
+			struct SceneSlotRenderData
+			{
+				std::vector<std::unique_ptr<Mesh>> meshes{};
+				std::vector<RenderObject> renderObjects{};
+			};
+
 			void CreateScene();
 			void CreateUI();
 			void Update(f32 deltaTime);
 			void Render();
+			void RenderSceneSlot(ui32 sceneId);
+			void ClearSceneSlot(ui32 sceneId);
 
 		private:
 			//Window goes first so it is destroyed last, gl objects need the context alive
@@ -40,6 +54,8 @@ namespace rsv
 			std::unique_ptr<Shader> m_shader{};
 			std::vector<std::unique_ptr<Mesh>> m_meshes{};
 			std::vector<RenderObject> m_renderObjects{};
+			std::array<SceneSlotRenderData, SceneSlotCount> m_sceneSlots{};
+			SceneStreamPanel* m_scenePanel{};
 			std::chrono::steady_clock::time_point m_lastFrameTime{};
 	};
 }

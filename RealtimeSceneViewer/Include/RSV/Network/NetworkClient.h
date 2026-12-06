@@ -58,6 +58,10 @@ namespace rsv
 			f32 GetSceneProgress(ui32 sceneId) const;
 			bool IsSceneDownloaded(ui32 sceneId) const;
 
+			//True while the scene is tracked by the client: streaming, waiting for its manifest or
+			//finished and waiting to be consumed. The UI uses it to avoid duplicate requests.
+			bool IsSceneActive(ui32 sceneId) const;
+
 			//Moves a finished scene out of the client, the scene is no longer reported as downloaded.
 			std::optional<DownloadedScene> ConsumeDownloadedScene(ui32 sceneId);
 

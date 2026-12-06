@@ -3,28 +3,32 @@
 #include <RSV/Network/NetworkClient.h>
 #include <RSV/Network/NetworkTypes.h>
 #include <RSV/UI/AUIElement.h>
+#include <array>
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <string>
 
 namespace rsv
 {
-	//Ready to use "Scenes" panel for the network module.
-	//It owns a NetworkClient, connects on demand, requests scene 0..sceneCount-1, draws a progress
-	//bar per scene and lets the user cancel a stream. Finished scenes are handed to the optional
-	//callback so the engine side can create meshes without this module knowing about Mesh/Renderer.
+	//"Scenes" panel and the viewport progress overlay.
+	//It owns a NetworkClient and tracks one slot per scene (unloaded / loading / loaded). Nothing is
+	//requested until the user presses Load, Load all or VIEW ALL: those also connect on demand.
+	//The renderer polls GetSelectedScene()/IsViewingAll() every frame.
 	//
-	//Wiring it into the viewer is one call in BaseRunner::CreateUI() plus a scene-ready callback
-	//that turns each DownloadedScene into meshes:
-	//	auto panel = std::make_unique<SceneStreamPanel>(...);
-	//	panel->SetSceneReadyCallback([this](DownloadedScene&& scene) { ... });
-	//	m_uiManager.AddUIElement(std::move(panel));
+	//The panel never touches meshes. PumpFinishedScenes() runs on the render thread and hands each
+	//completed scene to the scene-ready callback right after ConsumeDownloadedScene(), which is the
+	//only place where the engine side is allowed to create OpenGL buffers.
 	class SceneStreamPanel final : public AUIElement
 	{
 		public:
-			using SceneReadyCallback = std::function<void(DownloadedScene&&)>;
+			static constexpr ui32 MaxSceneCount{ 5 };
+			static constexpr ui32 DefaultSceneCount{ 5 };
 
-			explicit SceneStreamPanel(std::string host = "127.0.0.1", std::uint16_t port = NetworkClient::DefaultPort, ui32 sceneCount = 5);
+			using SceneReadyCallback = std::function<void(DownloadedScene&&)>;
+			using SceneUnloadedCallback = std::function<void(ui32)>;
+
+			explicit SceneStreamPanel(std::string host = "127.0.0.1", std::uint16_t port = NetworkClient::DefaultPort, ui32 sceneCount = DefaultSceneCount);
 			~SceneStreamPanel() override;
 
 			SceneStreamPanel(const SceneStreamPanel&) = delete;
@@ -33,17 +37,53 @@ namespace rsv
 			//Called on the render thread once per finished scene, safe place to upload meshes.
 			void SetSceneReadyCallback(SceneReadyCallback callback);
 
+			//Called on the render thread when a scene is unloaded, the engine side drops its meshes.
+			void SetSceneUnloadedCallback(SceneUnloadedCallback callback);
+
 			void Render() override;
 
 			NetworkClient& GetClient() noexcept;
 			const NetworkClient& GetClient() const noexcept;
 
+			//Viewport state polled by the renderer.
+			int GetSelectedScene() const noexcept;
+			bool IsViewingAll() const noexcept;
+			bool IsSceneLoaded(ui32 sceneId) const noexcept;
+			bool IsViewAllReady() const noexcept;
+
 		private:
+			enum class SlotStatus
+			{
+				Unloaded,
+				Loading,
+				Loaded
+			};
+
+			struct SceneSlot
+			{
+				SlotStatus status{ SlotStatus::Unloaded };
+				f32 progress{ 0.0f };
+				ui32 modelCount{ 0 };
+				std::uint64_t totalBytes{ 0 };
+			};
+
 			void RenderConnectionRow();
 			void RenderSceneRow(ui32 sceneId);
+			void RenderScenePreview(ui32 sceneId);
+
+			void RequestSlot(ui32 sceneId);
+			void RequestMissingSlots();
+			void UnloadSlot(ui32 sceneId);
+			void SelectSlot(ui32 sceneId);
+
 			void PumpFinishedScenes();
+			void RefreshSlotProgress();
+			void MaintainRequests();
+
 			void ApplyHostInput();
+			bool EnsureConnected();
 			bool IsConnected() const noexcept;
+			f32 GetSceneProgressRatio(ui32 sceneId) const noexcept;
 
 			NetworkClient m_client{};
 			std::string m_host{};
@@ -51,6 +91,11 @@ namespace rsv
 			int m_portInput{};
 			ui32 m_sceneCount{};
 			char m_hostBuffer[64]{};
+			std::array<SceneSlot, MaxSceneCount> m_slots{};
+			int m_selectedScene{ 0 };
+			bool m_viewAll{ false };
+			std::chrono::steady_clock::time_point m_lastRequestAttempt{};
 			SceneReadyCallback m_onSceneReady{};
+			SceneUnloadedCallback m_onSceneUnloaded{};
 	};
 }

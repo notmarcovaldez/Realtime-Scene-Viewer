@@ -192,6 +192,12 @@ bool rsv::NetworkClient::IsSceneDownloaded(ui32 sceneId) const
 	return m_completedScenes.find(sceneId) != m_completedScenes.end();
 }
 
+bool rsv::NetworkClient::IsSceneActive(ui32 sceneId) const
+{
+	const std::lock_guard<std::mutex> lock{ m_scenesMutex };
+	return m_downloads.find(sceneId) != m_downloads.end() || m_completedScenes.find(sceneId) != m_completedScenes.end();
+}
+
 std::optional<rsv::DownloadedScene> rsv::NetworkClient::ConsumeDownloadedScene(ui32 sceneId)
 {
 	std::optional<DownloadedScene> scene{};
