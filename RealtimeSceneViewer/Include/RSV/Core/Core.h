@@ -41,6 +41,9 @@ namespace rsv
 	class TextureLoader;
 	class Texture;
 
+	///////////// CONTROLLER /////////////
+	class CameraController;
+
 	///////////// SCENE /////////////
 	class Camera;
 
