@@ -31,8 +31,9 @@ namespace
 	}
 }
 
-rsv::SceneStreamPanel::SceneStreamPanel(std::string host, std::uint16_t port, ui32 sceneCount) :
+rsv::SceneStreamPanel::SceneStreamPanel(TextureLoader& textureLoader, std::string host, std::uint16_t port, ui32 sceneCount) :
 	AUIElement("Scenes"),
+	m_textureLoader(textureLoader),
 	m_host(std::move(host)),
 	m_port(port),
 	m_portInput(static_cast<int>(port)),
@@ -46,6 +47,15 @@ rsv::SceneStreamPanel::SceneStreamPanel(std::string host, std::uint16_t port, ui
 	const std::size_t length = std::min(m_host.size(), sizeof(m_hostBuffer) - 1);
 	std::memcpy(m_hostBuffer, m_host.data(), length);
 	m_hostBuffer[length] = '\0';
+
+	//Loads thumbnail when stream panel is created
+	//Though, if images arent valid, default to no image
+	for (ui32 sceneId = 0; sceneId < m_sceneCount; ++sceneId)
+	{
+		//Names are hardcoded since the images are static anyway
+		std::string path = "Assets/Thumbnails/thumbnail" + std::to_string(sceneId + 1) + ".png";
+		m_slots[sceneId].sceneThumbnail = m_textureLoader.LoadImageAsTexture(path);
+	}
 }
 
 rsv::SceneStreamPanel::~SceneStreamPanel()
@@ -245,22 +255,42 @@ void rsv::SceneStreamPanel::RenderSceneRow(ui32 sceneId)
 
 		ImGui::ProgressBar(progress, ImVec2(-FLT_MIN, 16.0f), percentText);
 
-		if (ImGui::Button("Select / View"))
-		{
-			SelectSlot(sceneId);
-		}
-
-		ImGui::SameLine();
 		if (slot.status == SlotStatus::Unloaded)
 		{
+			//Button colors for diff button states
+			ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.15f, 0.75f, 0.15f, 1.0f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.2f, 1.0f, 0.2f, 1.0f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.10f, 0.6f, 0.10f, 1.0f));
+			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+
 			if (ImGui::Button("Load"))
 			{
 				RequestSlot(sceneId);
 			}
+
+			ImGui::PopStyleColor(4);
 		}
-		else if (ImGui::Button("X"))
+		else
 		{
-			UnloadSlot(sceneId);
+			//BG color for X button
+			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+			ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.75f, 0.15f, 0.15f, 1.0f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(1.0f, 0.2f, 0.2f, 1.0f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.6f, 0.1f, 0.10f, 1.0f));
+
+			if (ImGui::Button("X"))
+			{
+				UnloadSlot(sceneId);
+			}
+
+			ImGui::PopStyleColor(4);
+		}
+
+		ImGui::SameLine();
+
+		if (ImGui::Button("Select / View Scene"))
+		{
+			SelectSlot(sceneId);
 		}
 
 		if (ImGui::IsItemHovered() && slot.status != SlotStatus::Unloaded)
@@ -280,7 +310,10 @@ void rsv::SceneStreamPanel::RenderScenePreview(ui32 sceneId)
 {
 	const SceneSlot& slot = m_slots[sceneId];
 
-	const ImVec2 size{ 84.0f, 60.0f };
+	//Bool to keep track of which scene is selected, for highlighting purposes
+	const bool isSelected = m_viewAll ? (slot.status != SlotStatus::Unloaded) : (m_selectedScene == static_cast<int>(sceneId));
+
+	const ImVec2 size{ 192.0f, 108.0f };
 	const ImVec2 minimum = ImGui::GetCursorScreenPos();
 	const ImVec2 maximum{ minimum.x + size.x, minimum.y + size.y };
 
@@ -290,18 +323,37 @@ void rsv::SceneStreamPanel::RenderScenePreview(ui32 sceneId)
 		SelectSlot(sceneId);
 	}
 
+	//Check if the scene is being hovered over
 	const bool hovered = ImGui::IsItemHovered();
-
-	ImDrawList* drawList = ImGui::GetWindowDrawList();
-	drawList->AddRectFilled(minimum, maximum, ImGui::GetColorU32(ImGuiCol_FrameBg), 5.0f);
-
 	if (hovered)
 	{
 		ImGui::SetTooltip("View Scene %u on its own", sceneId + 1);
 	}
 
-	drawList->AddRect(minimum, maximum, ImGui::GetColorU32(ImGuiCol_Border), 5.0f);
+	ImDrawList* drawList = ImGui::GetWindowDrawList();
+	
+	//Make sure the scene thumbnail exists first before loading it
+	if (slot.sceneThumbnail && slot.sceneThumbnail->IsValid())
+	{
+		//Draw thumbnail
+		drawList->AddImageRounded
+		(
+			(ImTextureID)(intptr_t)slot.sceneThumbnail->GetID(),
+			minimum,			//Screen pos min
+			maximum,			//Screen pos max
+			ImVec2(0.0f, 0.0f), //UV min
+			ImVec2(1.0f, 1.0f),	//UV max
+			IM_COL32_WHITE,		//Tint
+			10.0f				//Corner rounding
+		);
+	}
+	//Else, if the scene does not have a thumbnail to render
+	else
+	{
+		drawList->AddRectFilled(minimum, maximum, ImGui::GetColorU32(ImGuiCol_FrameBg), 10.0f);
+	}
 
+	//Label to place on top of the button
 	char label[32];
 	std::snprintf(label, sizeof label, "Scene %u", sceneId + 1);
 
@@ -320,6 +372,25 @@ void rsv::SceneStreamPanel::RenderScenePreview(ui32 sceneId)
 		ImVec2(minimum.x + (size.x - captionSize.x) * 0.5f, maximum.y - captionSize.y - 8.0f),
 		ImGui::GetColorU32(ImGuiCol_Text),
 		caption);
+
+	//Make the image/background appear a bit colored if its highlighted over
+	if (hovered)
+	{
+		ImU32 bgTintColor = ImGui::IsItemActive()
+			? IM_COL32(48, 197, 255, 90)
+			: IM_COL32(48, 197, 255, 50);
+		drawList->AddRectFilled(minimum, maximum, bgTintColor, 10.0f);
+	}
+
+	//Highlighted if hovered or selected
+	if (hovered || isSelected)
+	{
+		drawList->AddRect(minimum, maximum, IM_COL32(48, 197, 255, 255), 10.0f, 0, 2.0f);
+	}
+	else
+	{
+		drawList->AddRect(minimum, maximum, ImGui::GetColorU32(ImGuiCol_Border), 10.0f);
+	}
 }
 
 void rsv::SceneStreamPanel::RequestSlot(ui32 sceneId)
@@ -372,6 +443,12 @@ void rsv::SceneStreamPanel::UnloadSlot(ui32 sceneId)
 	slot.progress = 0.0f;
 	slot.modelCount = 0;
 	slot.totalBytes = 0;
+
+	//Set back to -1 so no scene is highlighted in UI
+	if (m_selectedScene == static_cast<int>(sceneId))
+	{
+		m_selectedScene = -1;
+	}
 
 	//Lets the renderer destroy the mesh buffers that belong to this scene.
 	if (m_onSceneUnloaded)

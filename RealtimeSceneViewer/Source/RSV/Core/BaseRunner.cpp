@@ -7,7 +7,7 @@
 #include <iostream>
 
 //UI Windows
-#include <RSV/UI/Panels/UIFPSCounter.h>
+#include <RSV/UI/UIFPSCounter.h>
 
 using namespace rsv;
 
@@ -54,7 +54,7 @@ void rsv::BaseRunner::CreateScene()
 
 void rsv::BaseRunner::CreateUI()
 {
-	auto scenePanel = std::make_unique<SceneStreamPanel>("127.0.0.1", NetworkClient::DefaultPort, SceneSlotCount);
+	auto scenePanel = std::make_unique<SceneStreamPanel>(m_textureLoader, "127.0.0.1", NetworkClient::DefaultPort, SceneSlotCount);
 
 	scenePanel->SetSceneReadyCallback([this](DownloadedScene&& scene)
 	{
@@ -87,7 +87,7 @@ void rsv::BaseRunner::CreateUI()
 				std::cerr << exception.what() << std::endl;
 				continue;
 			}
-
+			
 			//The temp .obj already served its purpose, keep the Assets folder clean.
 			std::error_code error{};
 			std::filesystem::remove(path, error);

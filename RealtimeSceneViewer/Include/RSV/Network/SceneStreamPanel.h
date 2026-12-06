@@ -9,6 +9,10 @@
 #include <functional>
 #include <string>
 
+//For thumbnails
+#include <RSV/Resource/TextureLoader.h>
+#include <memory>
+
 namespace rsv
 {
 	//"Scenes" panel and the viewport progress overlay.
@@ -28,7 +32,7 @@ namespace rsv
 			using SceneReadyCallback = std::function<void(DownloadedScene&&)>;
 			using SceneUnloadedCallback = std::function<void(ui32)>;
 
-			explicit SceneStreamPanel(std::string host = "127.0.0.1", std::uint16_t port = NetworkClient::DefaultPort, ui32 sceneCount = DefaultSceneCount);
+			explicit SceneStreamPanel(TextureLoader& textureLoader, std::string host = "127.0.0.1", std::uint16_t port = NetworkClient::DefaultPort, ui32 sceneCount = DefaultSceneCount);
 			~SceneStreamPanel() override;
 
 			SceneStreamPanel(const SceneStreamPanel&) = delete;
@@ -65,6 +69,7 @@ namespace rsv
 				f32 progress{ 0.0f };
 				ui32 modelCount{ 0 };
 				std::uint64_t totalBytes{ 0 };
+				std::shared_ptr<Texture> sceneThumbnail{ nullptr };
 			};
 
 			void RenderConnectionRow();
@@ -92,10 +97,13 @@ namespace rsv
 			ui32 m_sceneCount{};
 			char m_hostBuffer[64]{};
 			std::array<SceneSlot, MaxSceneCount> m_slots{};
-			int m_selectedScene{ 0 };
+			int m_selectedScene{ -1 }; //Set to -1 so the selected scene on run isnt anything (so no thumbnails highlighted)
 			bool m_viewAll{ false };
 			std::chrono::steady_clock::time_point m_lastRequestAttempt{};
 			SceneReadyCallback m_onSceneReady{};
 			SceneUnloadedCallback m_onSceneUnloaded{};
+
+			//For scene thumbnails
+			TextureLoader& m_textureLoader;
 	};
 }
