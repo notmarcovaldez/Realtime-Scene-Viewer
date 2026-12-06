@@ -106,8 +106,9 @@
     <ClCompile Include="Source\RSV\Scene\Camera.cpp" />
     <ClCompile Include="Source\RSV\Window\Win32\Win32Window.cpp" />
     <ClCompile Include="Source\RSV\UI\UIManager.cpp" />
-    <ClCompile Include="Source\RSV\UI\Panels\UIScenePanel.cpp" />
-    <ClCompile Include="Source\RSV\UI\Panels\UIFPSCounter.cpp" />
+    <ClCompile Include="Source\RSV\UI\UIFPSCounter.cpp" />
+    <ClCompile Include="Source\RSV\Resource\TextureLoader.cpp" />
+    <ClCompile Include="Source\RSV\Resource\Texture.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\..\..\Downloads\imgui-docking\backends\imgui_impl_opengl3_loader.h" />
@@ -140,8 +141,9 @@
     <ClInclude Include="Include\RSV\Scene\Camera.h" />
     <ClInclude Include="Include\RSV\Window\Window.h" />
     <ClInclude Include="Include\RSV\UI\UIManager.h" />
-    <ClInclude Include="Include\RSV\UI\Panels\UIScenePanel.h" />
-    <ClInclude Include="Include\RSV\UI\Panels\UIFPSCounter.h" />
+    <ClInclude Include="Include\RSV\UI\UIFPSCounter.h" />
+    <ClInclude Include="Include\RSV\Resource\TextureLoader.h" />
+    <ClInclude Include="Include\RSV\Resource\Texture.h" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="Assets\**\*.*">

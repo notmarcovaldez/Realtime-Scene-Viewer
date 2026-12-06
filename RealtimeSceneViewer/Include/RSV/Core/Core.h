@@ -1,6 +1,11 @@
 #pragma once
 #include <cstdint>
 
+#define rsv_disable_copy(Class)\
+protected:\
+	Class(const Class&) = delete;\
+	Class& operator=(const Class&) = delete;
+
 #define rsv_disable_copy_and_move(Class)\
 protected:\
 	Class(const Class&) = delete;\
@@ -13,6 +18,7 @@ namespace rsv
 	using f32 = float;
 	using i32 = std::int32_t;
 	using ui32 = std::uint32_t;
+	using ui8 = std::uint8_t;
 
 	///////////// CORE /////////////
 	class BaseRunner;
@@ -25,8 +31,15 @@ namespace rsv
 	struct MeshData;
 	struct RenderObject;
 
+	///////////// UI /////////////
+	class AUIElement;
+	class UIFPSCounter;
+	class UIManager;
+
 	///////////// RESOURCE /////////////
 	class ObjLoader;
+	class TextureLoader;
+	class Texture;
 
 	///////////// SCENE /////////////
 	class Camera;

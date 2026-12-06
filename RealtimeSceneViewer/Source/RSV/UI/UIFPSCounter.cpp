@@ -1,4 +1,4 @@
-#include <RSV/UI/Panels/UIFPSCounter.h>
+#include <RSV/UI/UIFPSCounter.h>
 #include <RSV/ImGui/imgui.h>
 
 namespace rsv

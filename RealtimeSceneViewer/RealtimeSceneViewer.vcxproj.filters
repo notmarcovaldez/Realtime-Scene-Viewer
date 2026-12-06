@@ -104,6 +104,8 @@
     <ClCompile Include="Source\RSV\UI\AUIElement.cpp" />
     <ClCompile Include="Source\RSV\UI\Panels\UIScenePanel.cpp" />
     <ClCompile Include="Source\RSV\UI\Panels\UIFPSCounter.cpp" />
+    <ClCompile Include="Source\RSV\Resource\TextureLoader.cpp" />
+    <ClCompile Include="Source\RSV\Resource\Texture.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Include\RSV\Core\BaseRunner.h">
@@ -174,11 +176,19 @@
     <ClInclude Include="Include\RSV\UI\AUIElement.h" />
     <ClInclude Include="Include\RSV\UI\Panels\UIScenePanel.h" />
     <ClInclude Include="Include\RSV\UI\Panels\UIFPSCounter.h" />
+    <ClInclude Include="Include\RSV\Resource\TextureLoader.h" />
+    <ClInclude Include="Include\RSV\Resource\Texture.h" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="Assets\**\*.*">
       <Filter>Assets</Filter>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
+    <CopyFileToFolders Include="Assets\**\*.*" />
     <CopyFileToFolders Include="Assets\**\*.*" />
     <CopyFileToFolders Include="Assets\**\*.*" />
     <CopyFileToFolders Include="Assets\**\*.*" />

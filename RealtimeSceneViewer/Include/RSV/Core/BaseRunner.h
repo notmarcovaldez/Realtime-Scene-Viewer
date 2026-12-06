@@ -7,6 +7,7 @@
 #include <RSV/Graphics/Shader.h>
 #include <RSV/Scene/Camera.h>
 #include <RSV/UI/UIManager.h>
+#include <RSV/Resource/TextureLoader.h>
 #include <array>
 #include <chrono>
 #include <memory>
@@ -50,7 +51,13 @@ namespace rsv
 			Window m_window;
 			Renderer m_renderer{};
 			Camera m_camera;
+
+			//For creating the IMGUI panels
 			UIManager m_uiManager;
+			//For creating the thumbnails on the scenes
+			TextureLoader m_textureLoader;
+
+			//Scene info
 			std::unique_ptr<Shader> m_shader{};
 			std::vector<std::unique_ptr<Mesh>> m_meshes{};
 			std::vector<RenderObject> m_renderObjects{};
