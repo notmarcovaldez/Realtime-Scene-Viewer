@@ -85,6 +85,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\Vendor\glad\src\glad.c" />
+    <ClCompile Include="Source\RSV\Input\InputSystem.cpp" />
     <ClCompile Include="Source\RSV\UI\AUIElement.cpp" />
     <ClCompile Include="Source\main.cpp" />
     <ClCompile Include="Source\RSV\Core\BaseRunner.cpp" />
@@ -144,6 +145,7 @@
     <ClInclude Include="Include\RSV\UI\UIFPSCounter.h" />
     <ClInclude Include="Include\RSV\Resource\TextureLoader.h" />
     <ClInclude Include="Include\RSV\Resource\Texture.h" />
+    <ClInclude Include="Include\RSV\Input\InputSystem.h" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="Assets\**\*.*">
