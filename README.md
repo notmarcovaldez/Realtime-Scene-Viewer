@@ -16,7 +16,11 @@ All dependencies are included in the repo.
 3. Build the solution (Ctrl+Shift+B)
 
 ## Running
-Run from Visual Studio with F5, or run `Bin\x64\<Configuration>\RealtimeSceneViewer.exe`. The Assets folder gets copied next to the exe when building.
+1. Right click the solution in Solution Explorer and pick Configure Startup Projects
+2. Pick Multiple startup projects
+3. Set the Action of SceneServer and RealtimeSceneViewer to Start, with SceneServer on top
+4. Click OK
+5. Click Start in the toolbar
 
 Models are loaded before the window opens. Debug is slower to load than Release. Errors are printed in the console.
 
