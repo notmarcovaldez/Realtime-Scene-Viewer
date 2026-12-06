@@ -51,7 +51,7 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;WIN32_LEAN_AND_MEAN;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
@@ -60,7 +60,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>opengl32.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -69,7 +69,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;WIN32_LEAN_AND_MEAN;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
@@ -80,7 +80,7 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>opengl32.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -99,6 +99,10 @@
     <ClCompile Include="Source\RSV\ImGui\imgui_tables.cpp" />
     <ClCompile Include="Source\RSV\ImGui\imgui_widgets.cpp" />
     <ClCompile Include="Source\RSV\Resource\ObjLoader.cpp" />
+    <ClCompile Include="Source\RSV\Network\NetworkClient.cpp" />
+    <ClCompile Include="Source\RSV\Network\SceneDownloadBuffer.cpp" />
+    <ClCompile Include="Source\RSV\Network\SceneStreamPanel.cpp" />
+    <ClCompile Include="Source\RSV\Network\SocketUtils.cpp" />
     <ClCompile Include="Source\RSV\Scene\Camera.cpp" />
     <ClCompile Include="Source\RSV\Window\Win32\Win32Window.cpp" />
     <ClCompile Include="Source\RSV\UI\UIManager.cpp" />
@@ -127,6 +131,12 @@
     <ClInclude Include="Include\RSV\Math\Matrix4x4.h" />
     <ClInclude Include="Include\RSV\Math\Vec3.h" />
     <ClInclude Include="Include\RSV\Resource\ObjLoader.h" />
+    <ClInclude Include="Include\RSV\Network\NetworkClient.h" />
+    <ClInclude Include="Include\RSV\Network\NetworkProtocol.h" />
+    <ClInclude Include="Include\RSV\Network\NetworkTypes.h" />
+    <ClInclude Include="Include\RSV\Network\SceneDownloadBuffer.h" />
+    <ClInclude Include="Include\RSV\Network\SceneStreamPanel.h" />
+    <ClInclude Include="Include\RSV\Network\SocketUtils.h" />
     <ClInclude Include="Include\RSV\Scene\Camera.h" />
     <ClInclude Include="Include\RSV\Window\Window.h" />
     <ClInclude Include="Include\RSV\UI\UIManager.h" />

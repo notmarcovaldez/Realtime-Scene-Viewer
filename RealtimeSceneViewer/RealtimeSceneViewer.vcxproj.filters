@@ -16,6 +16,12 @@
     <Filter Include="Include\Resource">
       <UniqueIdentifier>{C3E5A7B9-1D2F-4A6B-8C0D-2E4F6A8B0C1D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Include\Network">
+      <UniqueIdentifier>{7A1F3C48-6B2D-4E9A-8F51-3C7D9B0E2A46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Network">
+      <UniqueIdentifier>{8B2A4D59-7C3E-4F0B-9A62-4D8E0C1F3B57}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Resource">
       <UniqueIdentifier>{D4F6B8CA-2E3A-4B7C-9D1E-3F5A7B9C1D2E}</UniqueIdentifier>
     </Filter>
@@ -69,6 +75,18 @@
     <ClCompile Include="Source\RSV\Resource\ObjLoader.cpp">
       <Filter>Source\Resource</Filter>
     </ClCompile>
+    <ClCompile Include="Source\RSV\Network\NetworkClient.cpp">
+      <Filter>Source\Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\RSV\Network\SceneDownloadBuffer.cpp">
+      <Filter>Source\Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\RSV\Network\SceneStreamPanel.cpp">
+      <Filter>Source\Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\RSV\Network\SocketUtils.cpp">
+      <Filter>Source\Network</Filter>
+    </ClCompile>
     <ClCompile Include="Source\RSV\Scene\Camera.cpp">
       <Filter>Source\Scene</Filter>
     </ClCompile>
@@ -117,6 +135,24 @@
     </ClInclude>
     <ClInclude Include="Include\RSV\Resource\ObjLoader.h">
       <Filter>Include\Resource</Filter>
+    </ClInclude>
+    <ClInclude Include="Include\RSV\Network\NetworkClient.h">
+      <Filter>Include\Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Include\RSV\Network\NetworkProtocol.h">
+      <Filter>Include\Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Include\RSV\Network\NetworkTypes.h">
+      <Filter>Include\Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Include\RSV\Network\SceneDownloadBuffer.h">
+      <Filter>Include\Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Include\RSV\Network\SceneStreamPanel.h">
+      <Filter>Include\Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Include\RSV\Network\SocketUtils.h">
+      <Filter>Include\Network</Filter>
     </ClInclude>
     <ClInclude Include="Include\RSV\Scene\Camera.h">
       <Filter>Include\Scene</Filter>

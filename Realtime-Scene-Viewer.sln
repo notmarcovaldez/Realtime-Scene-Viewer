@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "RealtimeSceneViewer", "RealtimeSceneViewer\RealtimeSceneViewer.vcxproj", "{53AB1F38-4D45-46A3-85E9-3FD46F1763D4}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SceneServer", "SceneServer\SceneServer.vcxproj", "{9B3E2F7A-5C41-4D8B-A6E2-7C1F0D5A8B34}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -15,6 +17,10 @@ Global
 		{53AB1F38-4D45-46A3-85E9-3FD46F1763D4}.Debug|x64.Build.0 = Debug|x64
 		{53AB1F38-4D45-46A3-85E9-3FD46F1763D4}.Release|x64.ActiveCfg = Release|x64
 		{53AB1F38-4D45-46A3-85E9-3FD46F1763D4}.Release|x64.Build.0 = Release|x64
+		{9B3E2F7A-5C41-4D8B-A6E2-7C1F0D5A8B34}.Debug|x64.ActiveCfg = Debug|x64
+		{9B3E2F7A-5C41-4D8B-A6E2-7C1F0D5A8B34}.Debug|x64.Build.0 = Debug|x64
+		{9B3E2F7A-5C41-4D8B-A6E2-7C1F0D5A8B34}.Release|x64.ActiveCfg = Release|x64
+		{9B3E2F7A-5C41-4D8B-A6E2-7C1F0D5A8B34}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

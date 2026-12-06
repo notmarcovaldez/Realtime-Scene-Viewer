@@ -1,10 +1,12 @@
 #include <RSV/Core/BaseRunner.h>
 #include <RSV/Math/MathUtility.h>
+#include <RSV/Network/SceneStreamPanel.h>
 #include <RSV/Resource/ObjLoader.h>
+#include <exception>
+#include <filesystem>
 #include <iostream>
 
 //UI Windows
-#include <RSV/UI/Panels/UIScenePanel.h>
 #include <RSV/UI/Panels/UIFPSCounter.h>
 
 using namespace rsv;
@@ -84,7 +86,45 @@ void rsv::BaseRunner::CreateScene()
 
 void rsv::BaseRunner::CreateUI()
 {
-	m_uiManager.AddUIElement(std::make_unique<UIScenePanel>());
+	auto scenePanel = std::make_unique<SceneStreamPanel>("127.0.0.1", NetworkClient::DefaultPort, 5);
+	scenePanel->SetSceneReadyCallback([this](DownloadedScene&& scene)
+	{
+		for (DownloadedModelInstance& model : scene.models)
+		{
+			const std::filesystem::path path = model.WriteObjToFile("Assets/Models/_streamed");
+			if (path.empty())
+			{
+				std::cerr << "Could not write " << model.modelName << ".obj" << std::endl;
+				continue;
+			}
+
+			std::unique_ptr<Mesh> mesh{};
+			try
+			{
+				mesh = std::make_unique<Mesh>(ObjLoader::Load(path.string()));
+			}
+			catch (const std::exception& exception)
+			{
+				std::cerr << exception.what() << std::endl;
+				continue;
+			}
+
+			//The temp .obj already served its purpose, keep the Assets folder clean.
+			std::error_code error{};
+			std::filesystem::remove(path, error);
+
+			mesh->Upload();
+			m_meshes.push_back(std::move(mesh));
+
+			RenderObject object{};
+			object.mesh = m_meshes.back().get();
+			object.color = { 0.80f, 0.82f, 0.88f };
+			object.model = model.BuildModelMatrix();
+			m_renderObjects.push_back(object);
+		}
+	});
+
+	m_uiManager.AddUIElement(std::move(scenePanel));
 	
 	m_uiManager.AddUIElement(std::make_unique<UIFPSCounter>(
 		1.5f,	//Font Scale
