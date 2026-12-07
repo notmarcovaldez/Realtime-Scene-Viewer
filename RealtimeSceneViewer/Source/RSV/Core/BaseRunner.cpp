@@ -52,7 +52,7 @@ void rsv::BaseRunner::CreateScene()
 	RenderObject ground{};
 	ground.mesh = m_meshes.back().get();
 	ground.model = Matrix4x4::Translate({ 0.0f, -5.0f, 0.0f });
-	ground.color = { 0.35f,	0.2, 0.45f };
+	ground.color = { 0.45f, 0.45f, 0.5f };
 	m_renderObjects.push_back(ground);
 }
 
