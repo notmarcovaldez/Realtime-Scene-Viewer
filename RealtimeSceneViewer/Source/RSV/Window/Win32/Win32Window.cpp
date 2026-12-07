@@ -36,15 +36,18 @@ namespace {
 
 		switch (wParam)
 		{
-		case VK_ESCAPE:   return KeyCode::Escape;
-		case VK_SHIFT:    return KeyCode::Shift;
-		case VK_SPACE:    return KeyCode::Space;
-		case VK_RETURN:   return KeyCode::Enter;
-		case VK_BACK:     return KeyCode::Backspace;
-		case VK_DELETE:   return KeyCode::Delete;
-		case VK_LCONTROL: return KeyCode::LeftControl;
-		case VK_RCONTROL: return KeyCode::RightControl;
-		default:          return KeyCode::Unknown;
+			case VK_ESCAPE:   return KeyCode::Escape;
+			case VK_SHIFT:    return KeyCode::Shift;
+			case VK_SPACE:    return KeyCode::Space;
+			case VK_RETURN:   return KeyCode::Enter;
+			case VK_BACK:     return KeyCode::Backspace;
+			case VK_DELETE:   return KeyCode::Delete;
+			case VK_CONTROL:
+			{
+				const bool isExtended = (lParam & (1 << 24)) != 0;
+				return isExtended ? KeyCode::RightControl : KeyCode::LeftControl;
+			}
+			default:          return KeyCode::Unknown;
 		}
 	}
 }
