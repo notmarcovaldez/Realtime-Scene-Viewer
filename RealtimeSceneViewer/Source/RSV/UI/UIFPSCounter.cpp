@@ -98,6 +98,7 @@ namespace rsv
 
             //Rotation (Look) Controls
             ImGui::TextWrapped("[HOLD RIGHT CLICK]: Look");
+            ImGui::TextWrapped("[SCROLL]: Zoom In/Out");
 
             if (ImGui::BeginPopupContextWindow())
             {
