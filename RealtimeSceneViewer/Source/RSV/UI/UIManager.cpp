@@ -18,8 +18,7 @@ rsv::UIManager::UIManager(Window& window) :
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
-	ImGui::StyleColorsClassic();
-	//ImGui::StyleColorsDark();
+	ImGui::StyleColorsDark();
 	
 	//Initialize Windows32 with IMGUI
 	ImGui_ImplWin32_InitForOpenGL(static_cast<HWND>(m_window.GetHandle()));
