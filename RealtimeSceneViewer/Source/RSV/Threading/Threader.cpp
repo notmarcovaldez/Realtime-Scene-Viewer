@@ -103,6 +103,9 @@ void Threader::addTask(function<void()> task)
             );
 
         totalTasks++;
+
+		cout << "[THREADER] Adding task. Total tasks: " << totalTasks.load() << endl;
+
         taskQueue.push
         (
             [this, task = move(task)]()
