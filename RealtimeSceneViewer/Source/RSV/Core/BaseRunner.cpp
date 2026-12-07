@@ -8,6 +8,7 @@
 
 //UI Windows
 #include <RSV/UI/UIFPSCounter.h>
+#include <RSV/UI/UICameraControls.h>
 
 using namespace rsv;
 
@@ -120,6 +121,8 @@ void rsv::BaseRunner::CreateUI()
 		25.0f,	//Padding
 		false	//If on left side
 	));
+
+	m_uiManager.AddUIElement(std::make_unique<UICameraControls>());
 }
 
 void rsv::BaseRunner::ClearSceneSlot(ui32 sceneId)

@@ -17,8 +17,6 @@ rsv::UIManager::UIManager(Window& window) :
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-	//REMOVED since it was creating another panel
-	//io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 
 	ImGui::StyleColorsClassic();
 	//ImGui::StyleColorsDark();
