@@ -69,5 +69,13 @@ namespace rsv
 			{ 
 				return maxThreads; 
 			}
+			int getCompletedTasks() const
+			{
+				return completedTasks.load();
+			}
+			int getTotalTasks() const
+			{
+				return totalTasks.load();
+			}
 	};
 }
