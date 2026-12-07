@@ -50,4 +50,7 @@ namespace rsv
 	///////////// MATH /////////////
 	class Vec3;
 	class Matrix4x4;
+
+	///////////// THREADING /////////////
+	class Threader;
 }
