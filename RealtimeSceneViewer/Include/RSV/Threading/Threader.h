@@ -38,7 +38,7 @@ namespace rsv
 
 			vector<thread> workerThreads;
 			queue<function<void()>> taskQueue;
-			mutex queueMutex;
+			mutable mutex queueMutex;
 			condition_variable condition;
 
 			atomic<int> totalTasks = 0;
@@ -63,6 +63,7 @@ namespace rsv
 			float getProgress() const;
 			bool hasActiveTasks() const
 			{
+				lock_guard<mutex> lock(queueMutex);
 				return totalTasks.load() > completedTasks.load();
 			}
 			unsigned int getMaxThreads() const 

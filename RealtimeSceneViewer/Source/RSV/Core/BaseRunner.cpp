@@ -72,12 +72,12 @@ void rsv::BaseRunner::CreateUI()
 
 		for (DownloadedModelInstance& model : scene.models)
 		{
-			Threader::getInstance().addTask([queue = m_parsedModels, sceneId = scene.sceneId, generation = slot.generation, matrix = model.BuildModelMatrix(), name = model.modelName, objText = std::string(model.objData.begin(), model.objData.end())]()
+			Threader::getInstance().addTask([queue = m_parsedModels, sceneId = scene.sceneId, generation = slot.generation, matrix = model.BuildModelMatrix(), name = model.modelName, objData = std::move(model.objData)]()
 			{
 				ParsedModel parsed{};
 				parsed.sceneId = sceneId;
 				parsed.generation = generation;
-				parsed.data = ObjLoader::LoadFromMemory(objText, name);
+				parsed.data = ObjLoader::LoadFromMemory(std::string(objData.begin(), objData.end()), name);
 				parsed.model = matrix;
 
 				std::lock_guard<std::mutex> lock{ queue->mutex };

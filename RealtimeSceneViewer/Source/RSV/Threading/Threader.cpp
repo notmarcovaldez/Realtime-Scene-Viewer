@@ -130,6 +130,8 @@ void Threader::addTask(function<void()> task)
 
 float Threader::getProgress() const
 {
+    lock_guard<mutex> lock(queueMutex);
+
     int total = totalTasks.load();
 
     //The counters reset once a batch finishes, so nothing pending means done
