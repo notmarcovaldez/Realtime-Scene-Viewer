@@ -8,6 +8,7 @@
 
 //UI Windows
 #include <RSV/UI/UIFPSCounter.h>
+#include <RSV/UI/UIThreadProgress.h>
 
 using namespace rsv;
 
