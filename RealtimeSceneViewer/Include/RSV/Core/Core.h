@@ -35,6 +35,7 @@ namespace rsv
 	class AUIElement;
 	class UIFPSCounter;
 	class UIManager;
+	class UIThreadProgress;
 
 	///////////// RESOURCE /////////////
 	class ObjLoader;
@@ -54,4 +55,7 @@ namespace rsv
 	class Vec2;
 	class Vec3;
 	class Matrix4x4;
+
+	///////////// THREADING /////////////
+	class Threader;
 }

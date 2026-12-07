@@ -11,7 +11,9 @@
 #include <RSV/Controller/CameraController.h>
 #include <array>
 #include <chrono>
+#include <deque>
 #include <memory>
+#include <mutex>
 #include <vector>
 
 namespace rsv
@@ -32,16 +34,34 @@ namespace rsv
 
 		private:
 			static constexpr ui32 SceneSlotCount{ 5 };
+			static constexpr ui32 MaxUploadsPerFrame{ 2 };
 
 			//Owns the meshes streamed for one scene slot. Cleared when the slot is unloaded.
 			struct SceneSlotRenderData
 			{
 				std::vector<std::unique_ptr<Mesh>> meshes{};
 				std::vector<RenderObject> renderObjects{};
+				ui32 generation{};
+			};
+
+			struct ParsedModel
+			{
+				ui32 sceneId{};
+				ui32 generation{};
+				MeshData data{};
+				Matrix4x4 model{};
+			};
+
+			//Shared with the Threader tasks so they never point back into BaseRunner
+			struct ParsedModelQueue
+			{
+				std::mutex mutex{};
+				std::deque<ParsedModel> models{};
 			};
 
 			void CreateScene();
 			void CreateUI();
+			void UploadParsedModels();
 			void Update(f32 deltaTime);
 			void Render();
 			void RenderSceneSlot(ui32 sceneId);
@@ -65,6 +85,7 @@ namespace rsv
 			std::vector<std::unique_ptr<Mesh>> m_meshes{};
 			std::vector<RenderObject> m_renderObjects{};
 			std::array<SceneSlotRenderData, SceneSlotCount> m_sceneSlots{};
+			std::shared_ptr<ParsedModelQueue> m_parsedModels{ std::make_shared<ParsedModelQueue>() };
 			SceneStreamPanel* m_scenePanel{};
 			std::chrono::steady_clock::time_point m_lastFrameTime{};
 	};

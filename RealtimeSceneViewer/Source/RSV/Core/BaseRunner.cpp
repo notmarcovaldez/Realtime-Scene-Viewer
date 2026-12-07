@@ -2,12 +2,14 @@
 #include <RSV/Math/MathUtility.h>
 #include <RSV/Network/SceneStreamPanel.h>
 #include <RSV/Resource/ObjLoader.h>
+#include <RSV/Threading/Threader.h>
 #include <exception>
 #include <filesystem>
 #include <iostream>
 
 //UI Windows
 #include <RSV/UI/UIFPSCounter.h>
+#include <RSV/UI/UIThreadProgress.h>
 
 using namespace rsv;
 
@@ -71,39 +73,17 @@ void rsv::BaseRunner::CreateUI()
 
 		for (DownloadedModelInstance& model : scene.models)
 		{
-			const std::filesystem::path path = model.WriteObjToFile("Assets/Models/_streamed");
-			if (path.empty())
+			Threader::getInstance().addTask([queue = m_parsedModels, sceneId = scene.sceneId, generation = slot.generation, matrix = model.BuildModelMatrix(), name = model.modelName, objData = std::move(model.objData)]()
 			{
-				std::cerr << "Could not write " << model.modelName << ".obj" << std::endl;
-				continue;
-			}
+				ParsedModel parsed{};
+				parsed.sceneId = sceneId;
+				parsed.generation = generation;
+				parsed.data = ObjLoader::LoadFromMemory(std::string(objData.begin(), objData.end()), name);
+				parsed.model = matrix;
 
-			std::unique_ptr<Mesh> mesh{};
-			try
-			{
-				mesh = std::make_unique<Mesh>(ObjLoader::Load(path.string()));
-			}
-			catch (const std::exception& exception)
-			{
-				std::cerr << exception.what() << std::endl;
-				continue;
-			}
-			
-			//The temp .obj already served its purpose, keep the Assets folder clean.
-			std::error_code error{};
-			std::filesystem::remove(path, error);
-
-			//Runs on the render thread right after ConsumeDownloadedScene(), so this is the only
-			//place where OpenGL buffers for a streamed scene are created.
-			mesh->Upload();
-
-			RenderObject object{};
-			object.mesh = mesh.get();
-			object.color = { 0.80f, 0.82f, 0.88f };
-			object.model = model.BuildModelMatrix();
-
-			slot.renderObjects.push_back(object);
-			slot.meshes.push_back(std::move(mesh));
+				std::lock_guard<std::mutex> lock{ queue->mutex };
+				queue->models.push_back(std::move(parsed));
+			});
 		}
 	});
 
@@ -120,6 +100,45 @@ void rsv::BaseRunner::CreateUI()
 		25.0f,	//Padding
 		false	//If on left side
 	));
+
+	m_uiManager.AddUIElement(std::make_unique<UIThreadProgress>());
+}
+
+void rsv::BaseRunner::UploadParsedModels()
+{
+	for (ui32 i = 0; i < MaxUploadsPerFrame; i++)
+	{
+		ParsedModel parsed{};
+		{
+			std::lock_guard<std::mutex> lock{ m_parsedModels->mutex };
+			if (m_parsedModels->models.empty())
+			{
+				return;
+			}
+
+			parsed = std::move(m_parsedModels->models.front());
+			m_parsedModels->models.pop_front();
+		}
+
+		SceneSlotRenderData& slot = m_sceneSlots[parsed.sceneId];
+
+		//The slot was unloaded or streamed again while this model was parsing
+		if (parsed.generation != slot.generation)
+		{
+			continue;
+		}
+
+		std::unique_ptr<Mesh> mesh = std::make_unique<Mesh>(std::move(parsed.data));
+		mesh->Upload();
+
+		RenderObject object{};
+		object.mesh = mesh.get();
+		object.color = { 0.80f, 0.82f, 0.88f };
+		object.model = parsed.model;
+
+		slot.renderObjects.push_back(object);
+		slot.meshes.push_back(std::move(mesh));
+	}
 }
 
 void rsv::BaseRunner::ClearSceneSlot(ui32 sceneId)
@@ -132,6 +151,7 @@ void rsv::BaseRunner::ClearSceneSlot(ui32 sceneId)
 	SceneSlotRenderData& slot = m_sceneSlots[sceneId];
 	slot.renderObjects.clear();
 	slot.meshes.clear();
+	slot.generation++;
 }
 
 void rsv::BaseRunner::RenderSceneSlot(ui32 sceneId)
@@ -150,6 +170,7 @@ void rsv::BaseRunner::RenderSceneSlot(ui32 sceneId)
 void rsv::BaseRunner::Update(f32 deltaTime)
 {
 	m_cameraController.Update(deltaTime);
+	UploadParsedModels();
 }
 
 void rsv::BaseRunner::Render()
