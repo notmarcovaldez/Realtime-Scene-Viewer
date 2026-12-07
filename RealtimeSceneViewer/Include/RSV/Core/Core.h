@@ -35,6 +35,7 @@ namespace rsv
 	class AUIElement;
 	class UIFPSCounter;
 	class UIManager;
+	class UICameraControls;
 
 	///////////// RESOURCE /////////////
 	class ObjLoader;
