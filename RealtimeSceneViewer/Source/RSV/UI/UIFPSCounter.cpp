@@ -15,7 +15,7 @@ namespace rsv
 
     void UIFPSCounter::Render()
     {
-        //Flags
+        ////////////// FPS COUNTER FLAGS //////////////
         ImGuiWindowFlags fpsOverlayFlags =
             ImGuiWindowFlags_NoDecoration |
             ImGuiWindowFlags_AlwaysAutoResize |
@@ -37,17 +37,68 @@ namespace rsv
         //Transparency of background
         ImGui::SetNextWindowBgAlpha(1.0f);
 
-        //Window itself
+        ////////////// FPS COUNTER PANEL //////////////
         if (ImGui::Begin("FPS Counter", nullptr, fpsOverlayFlags))
         {
             //Font scale (size)
             ImGui::SetWindowFontScale(m_fontScale);
-            
+
             ImGuiIO& io = ImGui::GetIO();
-            //FPS counter display
-            ImGui::Text("FPS: %.2f (%.2f ms)", io.Framerate, 1000.0f / io.Framerate);
-        
+            float fps = io.Framerate;
+            float fpsInMS = 1000.0f / io.Framerate;
+
+            //FPS counter display and color
+            if (fps >= 60.0f) m_fpsTextColor = ImVec4(0.15f, 0.75f, 0.15f, 1.0f); //Green
+            else if (fps >= 30.0f) m_fpsTextColor = ImVec4(0.90f, 0.75f, 0.25f, 1.0f); //Yellow
+            else m_fpsTextColor = ImVec4(0.75f, 0.15f, 0.15f, 1.0f); //Red
+
+            ImGui::TextWrapped("FPS:");
+            ImGui::SameLine();
+            ImGui::TextColored(m_fpsTextColor, "%.2f", fps);
+            ImGui::SameLine();
+            ImGui::TextColored(m_fpsTextColor, "(%.2f ms)", fpsInMS);
+
             //Right click on the context window to move the FPS counter
+            if (ImGui::BeginPopupContextWindow())
+            {
+                if (ImGui::MenuItem("Position Left", nullptr, m_isOnLeft))   m_isOnLeft = true;
+                if (ImGui::MenuItem("Position Right", nullptr, !m_isOnLeft)) m_isOnLeft = false;
+                ImGui::EndPopup();
+            }
+
+            //Get the window position and size
+            m_fpsPanelPos= ImGui::GetWindowPos();
+            m_fpsPanelSize = ImGui::GetWindowSize();
+        }
+
+        ImGui::End();
+
+        ////////////// CAM CONTROLS FLAGS //////////////
+        //Matches the controls size with fps panel
+        float cameraControlsPosX = m_isOnLeft ? m_fpsPanelPos.x : (m_fpsPanelPos.x + m_fpsPanelSize.x);
+        ImGui::SetNextWindowPos(ImVec2(cameraControlsPosX, m_fpsPanelPos.y + m_fpsPanelSize.y + (m_padding / 2.0f)), ImGuiCond_Always, ImVec2(pivotX, 0.0f));
+        ImGui::SetNextWindowSize(ImVec2(m_fpsPanelSize.x, 0.0f), ImGuiCond_Always);
+
+        ImGuiWindowFlags cameraControlsFlags =
+            ImGuiWindowFlags_NoMove |
+            ImGuiWindowFlags_NoResize |
+            ImGuiWindowFlags_NoSavedSettings |
+            ImGuiWindowFlags_AlwaysAutoResize;
+
+        ////////////// CAM CONTROLS PANEL //////////////
+        if (ImGui::Begin("Camera Controls", nullptr, cameraControlsFlags))
+        {
+            //Movement Controls
+            ImGui::TextWrapped("[W]: Move Forward");
+            ImGui::TextWrapped("[A]: Move Left");
+            ImGui::TextWrapped("[S]: Move Backward");
+            ImGui::TextWrapped("[D]: Move Right");
+            ImGui::TextWrapped("[CTRL]: Move Down");
+            ImGui::TextWrapped("[SPACE]: Move Up");
+
+            //Rotation (Look) Controls
+            ImGui::TextWrapped("[HOLD RIGHT CLICK]: Look");
+
             if (ImGui::BeginPopupContextWindow())
             {
                 if (ImGui::MenuItem("Position Left", nullptr, m_isOnLeft))   m_isOnLeft = true;
