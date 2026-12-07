@@ -48,7 +48,7 @@ namespace rsv
             float fpsInMS = 1000.0f / io.Framerate;
 
             //FPS counter display and color
-            if (fps >= 60.0f) m_fpsTextColor = ImVec4(0.15f, 0.75f, 0.15f, 1.0f); //Green
+            if (fps >= 50.0f) m_fpsTextColor = ImVec4(0.15f, 0.75f, 0.15f, 1.0f); //Green
             else if (fps >= 30.0f) m_fpsTextColor = ImVec4(0.90f, 0.75f, 0.25f, 1.0f); //Yellow
             else m_fpsTextColor = ImVec4(0.75f, 0.15f, 0.15f, 1.0f); //Red
 
