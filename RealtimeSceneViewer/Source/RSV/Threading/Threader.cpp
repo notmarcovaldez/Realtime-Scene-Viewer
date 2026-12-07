@@ -12,6 +12,9 @@ Threader::~Threader()
     {
         lock_guard<mutex> lock(queueMutex);
         stopping = true;
+
+        //Tasks that never started are dropped so closing the app doesnt wait on every queued load
+        taskQueue = {};
     }
 
     condition.notify_all();
@@ -126,8 +129,9 @@ float Threader::getProgress() const
 {
     int total = totalTasks.load();
 
+    //The counters reset once a batch finishes, so nothing pending means done
     if (total == 0)
-        return 0.0f;
+        return 1.0f;
 
     return static_cast<float>(completedTasks.load()) / total;
 }

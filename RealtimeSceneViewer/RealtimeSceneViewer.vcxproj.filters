@@ -46,6 +46,12 @@
     <Filter Include="Source\Window">
       <UniqueIdentifier>{9B1C3D5E-AFC0-4BE2-8D8E-1F3A5B7C9DAE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Include\Threading">
+      <UniqueIdentifier>{E5A7C9DB-3F4B-4C8D-AE2F-4A6B8C0D2E3F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Threading">
+      <UniqueIdentifier>{F6B8DAEC-4A5C-4D9E-BF3A-5B7C9D1E3F4A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Assets">
       <UniqueIdentifier>{A1C3E2B4-6D7F-4E8A-9B0C-1D2E3F4A5B6C}</UniqueIdentifier>
     </Filter>
@@ -80,6 +86,9 @@
     </ClCompile>
     <ClCompile Include="Source\RSV\Network\SceneDownloadBuffer.cpp">
       <Filter>Source\Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\RSV\Threading\Threader.cpp">
+      <Filter>Source\Threading</Filter>
     </ClCompile>
     <ClCompile Include="Source\RSV\Network\SceneStreamPanel.cpp">
       <Filter>Source\Network</Filter>
@@ -149,6 +158,9 @@
     </ClInclude>
     <ClInclude Include="Include\RSV\Network\SceneDownloadBuffer.h">
       <Filter>Include\Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Include\RSV\Threading\Threader.h">
+      <Filter>Include\Threading</Filter>
     </ClInclude>
     <ClInclude Include="Include\RSV\Network\SceneStreamPanel.h">
       <Filter>Include\Network</Filter>
