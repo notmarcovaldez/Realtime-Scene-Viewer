@@ -1,4 +1,5 @@
 #include <RSV/UI/UIThreadProgress.h>
+#include <RSV/ImGui/imgui.h>
 
 namespace rsv
 {
