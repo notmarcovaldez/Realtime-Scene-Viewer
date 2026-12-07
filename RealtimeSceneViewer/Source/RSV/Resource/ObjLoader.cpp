@@ -20,26 +20,6 @@ MeshData rsv::ObjLoader::Load(const std::string& path, const Matrix4x4& orientat
 		throw std::runtime_error("Could not load model " + path + "\n" + reader.Error() + "Check that the Assets folder was copied next to the exe");
 	}
 
-	return BuildMeshData(reader, path, orientation);
-}
-
-MeshData rsv::ObjLoader::LoadFromMemory(const std::string& objText, const std::string& name, const Matrix4x4& orientation)
-{
-	tinyobj::ObjReaderConfig config{};
-	config.triangulate = true;
-	config.vertex_color = false;
-
-	tinyobj::ObjReader reader{};
-	if (!reader.ParseFromString(objText, "", config))
-	{
-		throw std::runtime_error("Could not parse streamed model " + name + "\n" + reader.Error());
-	}
-
-	return BuildMeshData(reader, name, orientation);
-}
-
-MeshData rsv::ObjLoader::BuildMeshData(const tinyobj::ObjReader& reader, const std::string& path, const Matrix4x4& orientation)
-{
 	if (!reader.Warning().empty())
 	{
 		std::cerr << "Warning in " << path << "\n" << reader.Warning() << std::endl;
