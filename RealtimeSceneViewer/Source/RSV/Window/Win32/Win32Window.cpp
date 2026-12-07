@@ -47,7 +47,7 @@ namespace {
 				const bool isExtended = (lParam & (1 << 24)) != 0;
 				return isExtended ? KeyCode::RightControl : KeyCode::LeftControl;
 			}
-			default:          return KeyCode::Unknown;
+			default: return KeyCode::Unknown;
 		}
 	}
 }
