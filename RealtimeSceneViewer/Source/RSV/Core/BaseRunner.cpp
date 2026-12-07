@@ -51,6 +51,7 @@ void rsv::BaseRunner::CreateScene()
 	//The ground stays visible for every scene view, the streamed scenes provide the objects.
 	RenderObject ground{};
 	ground.mesh = m_meshes.back().get();
+	ground.model = Matrix4x4::Translate({ 0.0f, -2.0f, 0.0f });
 	ground.color = { 0.45f, 0.45f, 0.5f };
 	m_renderObjects.push_back(ground);
 }
