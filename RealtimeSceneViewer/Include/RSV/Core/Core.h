@@ -44,10 +44,14 @@ namespace rsv
 	///////////// CONTROLLER /////////////
 	class CameraController;
 
+	///////////// INPUT SYSTEM /////////////
+	class InputSystem;
+
 	///////////// SCENE /////////////
 	class Camera;
 
 	///////////// MATH /////////////
+	class Vec2;
 	class Vec3;
 	class Matrix4x4;
 }

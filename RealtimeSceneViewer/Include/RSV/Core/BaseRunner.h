@@ -8,6 +8,7 @@
 #include <RSV/Scene/Camera.h>
 #include <RSV/UI/UIManager.h>
 #include <RSV/Resource/TextureLoader.h>
+#include <RSV/Controller/CameraController.h>
 #include <array>
 #include <chrono>
 #include <memory>
@@ -56,6 +57,8 @@ namespace rsv
 			UIManager m_uiManager;
 			//For creating the thumbnails on the scenes
 			TextureLoader m_textureLoader;
+			//For camera inputs
+			CameraController m_cameraController;
 
 			//Scene info
 			std::unique_ptr<Shader> m_shader{};

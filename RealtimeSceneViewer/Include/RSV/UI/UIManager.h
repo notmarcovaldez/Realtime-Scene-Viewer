@@ -17,6 +17,10 @@ namespace rsv
 			void NewFrame();
 			void RenderUI();
 
+			//Captures mouse and keyboard for ui elements if theyre pressed on, so it doesnt interfere with the inputs on the scene
+			bool WantsToCaptureMouse() const noexcept;
+			bool WantsToCaptureKeyboardInput() const noexcept;
+
 			void AddUIElement(std::unique_ptr<AUIElement> uiElementToAdd);
 			
 			//DESTRUCTOR

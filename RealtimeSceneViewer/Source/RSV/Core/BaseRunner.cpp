@@ -14,7 +14,8 @@ using namespace rsv;
 rsv::BaseRunner::BaseRunner() :
 	m_window(WindowWidth, WindowHeight, "Realtime Scene Viewer"),
 	m_camera({ 0.0f, 4.0f, 9.0f }, { 0.0f, 1.0f, 0.0f }, MathUtility::ToRadians(45.0f), m_window.GetAspectRatio()),
-	m_uiManager(m_window)
+	m_uiManager(m_window),
+	m_cameraController(m_camera, m_window, m_uiManager)
 {
 	m_renderer.Initialize();
 	m_shader = std::make_unique<Shader>("Assets/Shaders/basic.vert", "Assets/Shaders/basic.frag");
@@ -148,6 +149,7 @@ void rsv::BaseRunner::RenderSceneSlot(ui32 sceneId)
 
 void rsv::BaseRunner::Update(f32 deltaTime)
 {
+	m_cameraController.Update(deltaTime);
 }
 
 void rsv::BaseRunner::Render()

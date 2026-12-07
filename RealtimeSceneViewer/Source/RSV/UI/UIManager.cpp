@@ -62,6 +62,16 @@ void rsv::UIManager::RenderUI()
 	}
 }
 
+bool rsv::UIManager::WantsToCaptureMouse() const noexcept
+{
+	return ImGui::GetIO().WantCaptureMouse;
+}
+
+bool rsv::UIManager::WantsToCaptureKeyboardInput() const noexcept
+{
+	return ImGui::GetIO().WantTextInput;
+}
+
 void rsv::UIManager::AddUIElement(std::unique_ptr<AUIElement> uiElementToAdd)
 {
 	m_UIElements.push_back(std::move(uiElementToAdd));

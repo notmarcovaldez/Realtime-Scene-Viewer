@@ -41,6 +41,15 @@ namespace rsv
 				return *this;
 			}
 
+			Vec3& operator-=(const Vec3& rightHandSide)
+			{
+				x -= rightHandSide.x;
+				y -= rightHandSide.y;
+				z -= rightHandSide.z;
+
+				return *this;
+			}
+
 			static f32 Dot(const Vec3& a, const Vec3& b)
 			{
 				return a.x * b.x + a.y * b.y + a.z * b.z;

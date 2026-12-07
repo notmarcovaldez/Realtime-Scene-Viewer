@@ -115,6 +115,7 @@
   <ItemGroup>
     <ClInclude Include="..\..\..\..\Downloads\imgui-docking\backends\imgui_impl_opengl3_loader.h" />
     <ClInclude Include="Include\RSV\Controller\CameraController.h" />
+    <ClInclude Include="Include\RSV\Math\Vec2.h" />
     <ClInclude Include="Include\RSV\UI\AUIElement.h" />
     <ClInclude Include="Include\RSV\Core\BaseRunner.h" />
     <ClInclude Include="Include\RSV\Core\Core.h" />

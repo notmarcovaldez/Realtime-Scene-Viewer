@@ -16,6 +16,7 @@ namespace rsv
 			Vec3 GetPosition() const noexcept;
 
 			void SetTarget(const Vec3& target);
+			Vec3 GetTarget() const noexcept;
 			void SetAspectRatio(f32 aspectRatio);
 
 			Matrix4x4 GetViewMatrix() const noexcept;

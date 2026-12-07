@@ -22,6 +22,11 @@ void rsv::Camera::SetTarget(const Vec3& target)
 	m_target = target;
 }
 
+Vec3 rsv::Camera::GetTarget() const noexcept
+{
+	return m_target;
+}
+
 void rsv::Camera::SetAspectRatio(f32 aspectRatio)
 {
 	m_aspectRatio = aspectRatio;
