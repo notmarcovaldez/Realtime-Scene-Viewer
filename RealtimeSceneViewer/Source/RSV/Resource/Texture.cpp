@@ -1,5 +1,6 @@
 #include <RSV/Resource/Texture.h>
 #include <glad/glad.h>
+#include <memory>
 
 namespace rsv
 {
@@ -64,6 +65,27 @@ namespace rsv
 	void Texture::UnbindTexture() const noexcept
 	{
 		glBindTexture(GL_TEXTURE_2D, 0);
+	}
+
+	//This creates a render target for the image to be placed onto the scene panel
+	std::shared_ptr<Texture> Texture::CreateRenderTarget(i32 width, i32 height)
+	{
+		auto texture = std::make_shared<Texture>();
+		texture->m_width = width;
+		texture->m_height = height;
+
+		glGenTextures(1, &texture->m_ID);
+		glBindTexture(GL_TEXTURE_2D, texture->m_ID);
+
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+		glBindTexture(GL_TEXTURE_2D, 0);
+
+		return texture;
 	}
 
 	ui32 Texture::GetID() const noexcept 

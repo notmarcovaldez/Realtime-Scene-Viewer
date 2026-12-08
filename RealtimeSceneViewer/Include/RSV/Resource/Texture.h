@@ -1,5 +1,6 @@
 #pragma once
 #include <RSV/Core/Core.h>
+#include <memory>
 
 namespace rsv
 {
@@ -19,6 +20,7 @@ namespace rsv
 		//FUNCTIONS
 		void BindTexture(ui32 slot = 0) const noexcept;
 		void UnbindTexture() const noexcept;
+		static std::shared_ptr<Texture> CreateRenderTarget(i32 width, i32 height);
 
 		//GETTERS & SETTERS
 		ui32 GetID() const noexcept;

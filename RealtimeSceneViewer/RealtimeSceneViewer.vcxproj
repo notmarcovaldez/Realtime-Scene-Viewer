@@ -109,11 +109,10 @@
     <ClCompile Include="Source\RSV\Window\Win32\Win32Window.cpp" />
     <ClCompile Include="Source\RSV\UI\UIManager.cpp" />
     <ClCompile Include="Source\RSV\UI\UIFPSCounter.cpp" />
-	<ClCompile Include="Source\RSV\UI\UIThreadProgress.cpp" />
-	<ClCompile Include="Source\RSV\UI\UIViewportProgress.cpp" />
-    <ClCompile Include="Source\RSV\Resource\TextureLoader.cpp" />
+    <ClCompile Include="Source\RSV\UI\UIThreadProgress.cpp" />
+    <ClCompile Include="Source\RSV\UI\UIViewportProgress.cpp" />
     <ClCompile Include="Source\RSV\Resource\Texture.cpp" />
-	<ClCompile Include="Source\RSV\Threading\Threader.cpp" />
+    <ClCompile Include="Source\RSV\Threading\Threader.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\..\..\Downloads\imgui-docking\backends\imgui_impl_opengl3_loader.h" />
@@ -149,16 +148,33 @@
     <ClInclude Include="Include\RSV\Window\Window.h" />
     <ClInclude Include="Include\RSV\UI\UIManager.h" />
     <ClInclude Include="Include\RSV\UI\UIFPSCounter.h" />
-	<ClInclude Include="Include\RSV\UI\UIThreadProgress.h" />
+    <ClInclude Include="Include\RSV\UI\UIThreadProgress.h" />
     <ClInclude Include="Include\RSV\UI\UIViewportProgress.h" />
-    <ClInclude Include="Include\RSV\Resource\TextureLoader.h" />
     <ClInclude Include="Include\RSV\Resource\Texture.h" />
     <ClInclude Include="Include\RSV\Input\InputSystem.h" />
-	<ClInclude Include="Include\RSV\Threading\Threader.h" />
+    <ClInclude Include="Include\RSV\Threading\Threader.h" />
   </ItemGroup>
   <ItemGroup>
-    <CopyFileToFolders Include="Assets\**\*.*">
-      <DestinationFolders>$(OutDir)Assets\%(RecursiveDir)</DestinationFolders>
+    <CopyFileToFolders Include="Assets\Models\cat.obj">
+      <DestinationFolders>C:\Users\Megan\Documents\GitHub\Realtime-Scene-Viewer\RealtimeSceneViewer\..\Bin\x64\Release\Assets\Models\</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="Assets\Models\dog.obj">
+      <DestinationFolders>C:\Users\Megan\Documents\GitHub\Realtime-Scene-Viewer\RealtimeSceneViewer\..\Bin\x64\Release\Assets\Models\</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="Assets\Models\lucy.obj">
+      <DestinationFolders>C:\Users\Megan\Documents\GitHub\Realtime-Scene-Viewer\RealtimeSceneViewer\..\Bin\x64\Release\Assets\Models\</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="Assets\Models\stanford-bunny.obj">
+      <DestinationFolders>C:\Users\Megan\Documents\GitHub\Realtime-Scene-Viewer\RealtimeSceneViewer\..\Bin\x64\Release\Assets\Models\</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="Assets\Models\teapot.obj">
+      <DestinationFolders>C:\Users\Megan\Documents\GitHub\Realtime-Scene-Viewer\RealtimeSceneViewer\..\Bin\x64\Release\Assets\Models\</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="Assets\Shaders\basic.frag">
+      <DestinationFolders>C:\Users\Megan\Documents\GitHub\Realtime-Scene-Viewer\RealtimeSceneViewer\..\Bin\x64\Release\Assets\Shaders\</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="Assets\Shaders\basic.vert">
+      <DestinationFolders>C:\Users\Megan\Documents\GitHub\Realtime-Scene-Viewer\RealtimeSceneViewer\..\Bin\x64\Release\Assets\Shaders\</DestinationFolders>
     </CopyFileToFolders>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
