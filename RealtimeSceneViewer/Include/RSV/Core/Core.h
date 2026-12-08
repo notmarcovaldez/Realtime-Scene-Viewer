@@ -40,7 +40,6 @@ namespace rsv
 
 	///////////// RESOURCE /////////////
 	class ObjLoader;
-	class TextureLoader;
 	class Texture;
 
 	///////////// CONTROLLER /////////////
