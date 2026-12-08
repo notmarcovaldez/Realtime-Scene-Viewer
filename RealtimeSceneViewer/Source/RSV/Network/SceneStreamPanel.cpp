@@ -89,13 +89,6 @@ void rsv::SceneStreamPanel::Render()
 	RefreshSlotProgress();
 	MaintainRequests();
 
-	//VIEW ALL waits for all 5 scenes, so anything the user unloaded while it is active gets
-	//scheduled again instead of keeping the summarized bar stuck below 100%.
-	if (m_viewAll)
-	{
-		RequestMissingSlots();
-	}
-
 	ImGui::SetNextWindowSize(ImVec2(560.0f, 620.0f), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSizeConstraints(ImVec2(540.0f, 220.0f), ImVec2(FLT_MAX, FLT_MAX));
 	ImGui::Begin("Scenes");
@@ -118,6 +111,8 @@ void rsv::SceneStreamPanel::Render()
 	ImGui::SameLine();
 	if (ImGui::Button("Unload all"))
 	{
+		m_viewAll = false;
+
 		for (ui32 sceneId = 0; sceneId < m_sceneCount; sceneId++)
 		{
 			UnloadSlot(sceneId);
@@ -220,11 +215,9 @@ rsv::f32 rsv::SceneStreamPanel::GetOverallProgress() const noexcept
 
 bool rsv::SceneStreamPanel::IsViewAllReady() const noexcept
 {
-	//Every slot has to finish so the five scenes pop in together. Unloaded slots are re-requested
-	//while VIEW ALL is active, they count as not ready until their download completed.
 	for (ui32 sceneId = 0; sceneId < m_sceneCount; sceneId++)
 	{
-		if (m_slots[sceneId].status != SlotStatus::Loaded)
+		if (m_slots[sceneId].status == SlotStatus::Loading)
 		{
 			return false;
 		}
