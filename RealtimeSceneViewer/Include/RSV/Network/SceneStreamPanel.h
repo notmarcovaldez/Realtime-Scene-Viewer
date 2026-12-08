@@ -10,7 +10,6 @@
 #include <string>
 
 //For thumbnails
-#include <RSV/Resource/TextureLoader.h>
 #include <memory>
 
 namespace rsv
@@ -33,7 +32,7 @@ namespace rsv
 			using SceneReadyCallback = std::function<void(DownloadedScene&&)>;
 			using SceneUnloadedCallback = std::function<void(ui32)>;
 
-			explicit SceneStreamPanel(TextureLoader& textureLoader, std::string host = "127.0.0.1", std::uint16_t port = NetworkClient::DefaultPort, ui32 sceneCount = DefaultSceneCount);
+			explicit SceneStreamPanel(std::string host = "127.0.0.1", std::uint16_t port = NetworkClient::DefaultPort, ui32 sceneCount = DefaultSceneCount);
 			~SceneStreamPanel() override;
 
 			SceneStreamPanel(const SceneStreamPanel&) = delete;
@@ -44,6 +43,9 @@ namespace rsv
 
 			//Called on the render thread when a scene is unloaded, the engine side drops its meshes.
 			void SetSceneUnloadedCallback(SceneUnloadedCallback callback);
+
+			//Creating a thumbnail for the scene
+			void SetSceneThumbnail(ui32 sceneId, std::shared_ptr<Texture> texture);
 
 			void Render() override;
 
@@ -111,8 +113,5 @@ namespace rsv
 			SceneReadyCallback m_onSceneReady{};
 			SceneUnloadedCallback m_onSceneUnloaded{};
 			std::shared_ptr<bool> m_isAlive{ std::make_shared<bool>(true) };
-
-			//For scene thumbnails
-			TextureLoader& m_textureLoader;
 	};
 }

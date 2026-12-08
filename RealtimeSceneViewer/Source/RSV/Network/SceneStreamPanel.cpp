@@ -1,4 +1,5 @@
 #include <RSV/Network/SceneStreamPanel.h>
+#include <RSV/Resource/Texture.h>
 #include <RSV/ImGui/imgui.h>
 #include <algorithm>
 #include <cfloat>
@@ -31,9 +32,8 @@ namespace
 	}
 }
 
-rsv::SceneStreamPanel::SceneStreamPanel(TextureLoader& textureLoader, std::string host, std::uint16_t port, ui32 sceneCount) :
+rsv::SceneStreamPanel::SceneStreamPanel(std::string host, std::uint16_t port, ui32 sceneCount) :
 	AUIElement("Scenes"),
-	m_textureLoader(textureLoader),
 	m_host(std::move(host)),
 	m_port(port),
 	m_portInput(static_cast<int>(port)),
@@ -47,23 +47,6 @@ rsv::SceneStreamPanel::SceneStreamPanel(TextureLoader& textureLoader, std::strin
 	const std::size_t length = std::min(m_host.size(), sizeof(m_hostBuffer) - 1);
 	std::memcpy(m_hostBuffer, m_host.data(), length);
 	m_hostBuffer[length] = '\0';
-
-	//Threading the loading of the thumbnails when the scene panel is created
-	//Since images can take a while to load
-	//Though, if images arent valid, default to no image
-	for (ui32 sceneId = 0; sceneId < m_sceneCount; ++sceneId)
-	{
-		//Names are hardcoded since the images are static anyway
-		std::string filePath = "Assets/Thumbnails/thumbnail" + std::to_string(sceneId + 1) + ".png";
-		m_textureLoader.LoadImageAsTextureAsync(filePath, [this, alive = m_isAlive, sceneId](std::shared_ptr<Texture> texture)
-		{
-			if (!(*alive) || sceneId >= m_sceneCount)
-			{
-				return;
-			}
-			m_slots[sceneId].sceneThumbnail = std::move(texture);
-		});
-	}
 }
 
 rsv::SceneStreamPanel::~SceneStreamPanel()
@@ -80,6 +63,14 @@ void rsv::SceneStreamPanel::SetSceneReadyCallback(SceneReadyCallback callback)
 void rsv::SceneStreamPanel::SetSceneUnloadedCallback(SceneUnloadedCallback callback)
 {
 	m_onSceneUnloaded = std::move(callback);
+}
+
+void rsv::SceneStreamPanel::SetSceneThumbnail(ui32 sceneId, std::shared_ptr<Texture> texture)
+{
+	if (sceneId < m_sceneCount)
+	{
+		m_slots[sceneId].sceneThumbnail = std::move(texture);
+	}
 }
 
 void rsv::SceneStreamPanel::Render()
@@ -404,8 +395,8 @@ void rsv::SceneStreamPanel::RenderScenePreview(ui32 sceneId)
 			(ImTextureID)(intptr_t)slot.sceneThumbnail->GetID(),
 			minimum,			//Screen pos min
 			maximum,			//Screen pos max
-			ImVec2(0.0f, 0.0f), //UV min
-			ImVec2(1.0f, 1.0f),	//UV max
+			ImVec2(0.0f, 1.0f), //UV min
+			ImVec2(1.0f, 0.0f),	//UV max
 			IM_COL32_WHITE,		//Tint
 			10.0f				//Corner rounding
 		);
