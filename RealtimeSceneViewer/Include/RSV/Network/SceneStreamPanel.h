@@ -10,6 +10,7 @@
 #include <string>
 
 //For thumbnails
+#include <RSV/Math/Vec2.h>
 #include <memory>
 
 namespace rsv
@@ -46,6 +47,8 @@ namespace rsv
 
 			//Creating a thumbnail for the scene
 			void SetSceneThumbnail(ui32 sceneId, std::shared_ptr<Texture> texture);
+			Vec2 GetSceneThumbnailSize() const noexcept;
+			f32 GetSceneThumbnailScale() const noexcept;
 
 			void Render() override;
 
@@ -113,5 +116,8 @@ namespace rsv
 			SceneReadyCallback m_onSceneReady{};
 			SceneUnloadedCallback m_onSceneUnloaded{};
 			std::shared_ptr<bool> m_isAlive{ std::make_shared<bool>(true) };
+
+			Vec2 m_thumbnailSize{ 192.0f, 108.0f };
+			f32 m_thumbnailScale{ 5.0f };
 	};
 }

@@ -165,6 +165,11 @@ std::shared_ptr<rsv::Texture> rsv::BaseRunner::CreateSceneThumbnail(ui32 sceneId
 
 	//Restore main FBO and RBO and clean up the bindings
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+	glBindTexture(GL_TEXTURE_2D, thumbnail->GetID());
+	glGenerateMipmap(GL_TEXTURE_2D);
+	glBindTexture(GL_TEXTURE_2D, 0);
+
 	glViewport(prevViewport[0], prevViewport[1], prevViewport[2], prevViewport[3]);
 	glClearColor(prevClearColor[0], prevClearColor[1], prevClearColor[2], prevClearColor[3]);
 
@@ -213,7 +218,13 @@ void rsv::BaseRunner::UploadParsedModels()
 		//Create the scene thumbnails and place it on the scene panel once the models have loaded
 		if (m_scenePanel != nullptr)
 		{
-			auto thumbnail = CreateSceneThumbnail(parsed.sceneId, 192, 108);
+			//Clamping so rescaling doesnt go beyond resolution
+			const f32 thumbnailScale = m_scenePanel->GetSceneThumbnailScale();
+			const Vec2 thumbnailSize = m_scenePanel->GetSceneThumbnailSize();
+			const f32 thumbnailWidth = std::clamp(static_cast<f32>(thumbnailSize.x) * thumbnailScale, 192.0f, 1280.0f);
+			const f32 thumbnailHeight = std::clamp(static_cast<f32>(thumbnailSize.y) * thumbnailScale, 108.0f, 720.0f);
+
+			auto thumbnail = CreateSceneThumbnail(parsed.sceneId, thumbnailWidth, thumbnailHeight);
 			m_scenePanel->SetSceneThumbnail(parsed.sceneId, std::move(thumbnail));
 		}
 	}

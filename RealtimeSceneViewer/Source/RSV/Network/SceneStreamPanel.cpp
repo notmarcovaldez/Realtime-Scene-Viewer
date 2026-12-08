@@ -73,6 +73,16 @@ void rsv::SceneStreamPanel::SetSceneThumbnail(ui32 sceneId, std::shared_ptr<Text
 	}
 }
 
+rsv::Vec2 rsv::SceneStreamPanel::GetSceneThumbnailSize() const noexcept
+{
+	return m_thumbnailSize;
+}
+
+rsv::f32 rsv::SceneStreamPanel::GetSceneThumbnailScale() const noexcept
+{
+	return m_thumbnailScale;
+}
+
 void rsv::SceneStreamPanel::Render()
 {
 	PumpFinishedScenes();
@@ -366,8 +376,12 @@ void rsv::SceneStreamPanel::RenderScenePreview(ui32 sceneId)
 
 	//Bool to keep track of which scene is selected, for highlighting purposes
 	const bool isSelected = m_viewAll ? (slot.status != SlotStatus::Unloaded) : (m_selectedScene == static_cast<int>(sceneId));
+	
+	const float availableWidth = ImGui::GetContentRegionAvail().x;
+	const float previewWidth = std::max(120.0f, (availableWidth / m_thumbnailScale));
+	const float previewHeight = previewWidth * (9.0f / 16.0f);
 
-	const ImVec2 size{ 192.0f, 108.0f };
+	const ImVec2 size{ previewWidth, previewHeight };
 	const ImVec2 minimum = ImGui::GetCursorScreenPos();
 	const ImVec2 maximum{ minimum.x + size.x, minimum.y + size.y };
 
