@@ -10,6 +10,7 @@
 //UI Windows
 #include <RSV/UI/UIFPSCounter.h>
 #include <RSV/UI/UIThreadProgress.h>
+#include <RSV/UI/UIViewportProgress.h>
 
 using namespace rsv;
 
@@ -94,6 +95,10 @@ void rsv::BaseRunner::CreateUI()
 	});
 
 	m_scenePanel = scenePanel.get();
+
+	//Prefetch all 5 scenes at startup through the regular Load / VIEW ALL request path.
+	m_scenePanel->RequestAllScenes();
+
 	m_uiManager.AddUIElement(std::move(scenePanel));
 
 	m_uiManager.AddUIElement(std::make_unique<UIFPSCounter>(
@@ -103,6 +108,11 @@ void rsv::BaseRunner::CreateUI()
 	));
 
 	m_uiManager.AddUIElement(std::make_unique<UIThreadProgress>());
+
+	//Added last so the centered loading bar stays on top of every other panel.
+	auto viewportProgress = std::make_unique<UIViewportProgress>();
+	m_viewportProgress = viewportProgress.get();
+	m_uiManager.AddUIElement(std::move(viewportProgress));
 }
 
 void rsv::BaseRunner::UploadParsedModels()
@@ -196,14 +206,47 @@ void rsv::BaseRunner::Render()
 				{
 					RenderSceneSlot(sceneId);
 				}
+
+				if (m_viewportProgress != nullptr)
+				{
+					m_viewportProgress->Hide();
+				}
+			}
+			else if (m_viewportProgress != nullptr)
+			{
+				const std::string detail = std::to_string(m_scenePanel->GetLoadedSceneCount()) + " / " + std::to_string(SceneSlotCount) + " scenes ready";
+				m_viewportProgress->Show("Loading all scenes", m_scenePanel->GetOverallProgress(), detail);
 			}
 		}
 		else
 		{
 			const int selected = m_scenePanel->GetSelectedScene();
-			if (selected >= 0 && selected < static_cast<int>(SceneSlotCount) && m_scenePanel->IsSceneLoaded(static_cast<ui32>(selected)))
+
+			if (selected >= 0 && selected < static_cast<int>(SceneSlotCount))
 			{
-				RenderSceneSlot(static_cast<ui32>(selected));
+				const ui32 sceneId = static_cast<ui32>(selected);
+
+				if (m_scenePanel->IsSceneLoaded(sceneId))
+				{
+					RenderSceneSlot(sceneId);
+
+					if (m_viewportProgress != nullptr)
+					{
+						m_viewportProgress->Hide();
+					}
+				}
+				else if (m_scenePanel->IsSceneLoading(sceneId) && m_viewportProgress != nullptr)
+				{
+					m_viewportProgress->Show("Loading Scene " + std::to_string(sceneId + 1), m_scenePanel->GetSceneProgress(sceneId), "Streaming scene data...");
+				}
+				else if (m_viewportProgress != nullptr)
+				{
+					m_viewportProgress->Hide();
+				}
+			}
+			else if (m_viewportProgress != nullptr)
+			{
+				m_viewportProgress->Hide();
 			}
 		}
 	}

@@ -36,6 +36,7 @@ namespace rsv
 	class UIFPSCounter;
 	class UIManager;
 	class UIThreadProgress;
+	class UIViewportProgress;
 
 	///////////// RESOURCE /////////////
 	class ObjLoader;

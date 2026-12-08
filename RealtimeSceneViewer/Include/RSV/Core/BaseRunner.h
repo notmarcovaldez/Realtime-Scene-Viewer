@@ -14,6 +14,7 @@
 #include <deque>
 #include <memory>
 #include <mutex>
+#include <string>
 #include <vector>
 
 namespace rsv
@@ -87,6 +88,7 @@ namespace rsv
 			std::array<SceneSlotRenderData, SceneSlotCount> m_sceneSlots{};
 			std::shared_ptr<ParsedModelQueue> m_parsedModels{ std::make_shared<ParsedModelQueue>() };
 			SceneStreamPanel* m_scenePanel{};
+			UIViewportProgress* m_viewportProgress{};
 			std::chrono::steady_clock::time_point m_lastFrameTime{};
 	};
 }

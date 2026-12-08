@@ -116,6 +116,7 @@
     <ClCompile Include="Source\RSV\Controller\CameraController.cpp" />
     <ClCompile Include="Source\RSV\Input\InputSystem.cpp" />
     <ClCompile Include="Source\RSV\UI\UIFPSCounter.cpp" />
+    <ClCompile Include="Source\RSV\UI\UIViewportProgress.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Include\RSV\Core\BaseRunner.h">
@@ -191,6 +192,7 @@
     <ClInclude Include="Include\RSV\Resource\Texture.h" />
     <ClInclude Include="Include\RSV\Controller\CameraController.h" />
     <ClInclude Include="Include\RSV\UI\UIFPSCounter.h" />
+    <ClInclude Include="Include\RSV\UI\UIViewportProgress.h" />
     <ClInclude Include="Include\RSV\Input\InputSystem.h" />
     <ClInclude Include="Include\RSV\Math\Vec2.h" />
   </ItemGroup>

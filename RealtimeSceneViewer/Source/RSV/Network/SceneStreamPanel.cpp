@@ -88,6 +88,13 @@ void rsv::SceneStreamPanel::Render()
 	RefreshSlotProgress();
 	MaintainRequests();
 
+	//VIEW ALL waits for all 5 scenes, so anything the user unloaded while it is active gets
+	//scheduled again instead of keeping the summarized bar stuck below 100%.
+	if (m_viewAll)
+	{
+		RequestMissingSlots();
+	}
+
 	ImGui::SetNextWindowSize(ImVec2(560.0f, 620.0f), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSizeConstraints(ImVec2(540.0f, 220.0f), ImVec2(FLT_MAX, FLT_MAX));
 	ImGui::Begin("Scenes");
@@ -148,6 +155,11 @@ const rsv::NetworkClient& rsv::SceneStreamPanel::GetClient() const noexcept
 	return m_client;
 }
 
+void rsv::SceneStreamPanel::RequestAllScenes()
+{
+	RequestMissingSlots();
+}
+
 int rsv::SceneStreamPanel::GetSelectedScene() const noexcept
 {
 	return m_selectedScene;
@@ -163,13 +175,55 @@ bool rsv::SceneStreamPanel::IsSceneLoaded(ui32 sceneId) const noexcept
 	return sceneId < m_sceneCount && m_slots[sceneId].status == SlotStatus::Loaded;
 }
 
-bool rsv::SceneStreamPanel::IsViewAllReady() const noexcept
+bool rsv::SceneStreamPanel::IsSceneLoading(ui32 sceneId) const noexcept
 {
-	//Unloaded slots are excluded on purpose: the user removed them, VIEW ALL should not wait for
-	//them. Every slot that is still streaming has to finish first so the overlap pops in at once.
+	return sceneId < m_sceneCount && m_slots[sceneId].status == SlotStatus::Loading;
+}
+
+rsv::ui32 rsv::SceneStreamPanel::GetLoadedSceneCount() const noexcept
+{
+	ui32 loaded = 0;
+
 	for (ui32 sceneId = 0; sceneId < m_sceneCount; sceneId++)
 	{
-		if (m_slots[sceneId].status == SlotStatus::Loading)
+		if (m_slots[sceneId].status == SlotStatus::Loaded)
+		{
+			loaded++;
+		}
+	}
+
+	return loaded;
+}
+
+rsv::f32 rsv::SceneStreamPanel::GetSceneProgress(ui32 sceneId) const noexcept
+{
+	return GetSceneProgressRatio(sceneId);
+}
+
+rsv::f32 rsv::SceneStreamPanel::GetOverallProgress() const noexcept
+{
+	if (m_sceneCount == 0)
+	{
+		return 1.0f;
+	}
+
+	f32 total = 0.0f;
+
+	for (ui32 sceneId = 0; sceneId < m_sceneCount; sceneId++)
+	{
+		total += GetSceneProgressRatio(sceneId);
+	}
+
+	return total / static_cast<f32>(m_sceneCount);
+}
+
+bool rsv::SceneStreamPanel::IsViewAllReady() const noexcept
+{
+	//Every slot has to finish so the five scenes pop in together. Unloaded slots are re-requested
+	//while VIEW ALL is active, they count as not ready until their download completed.
+	for (ui32 sceneId = 0; sceneId < m_sceneCount; sceneId++)
+	{
+		if (m_slots[sceneId].status != SlotStatus::Loaded)
 		{
 			return false;
 		}

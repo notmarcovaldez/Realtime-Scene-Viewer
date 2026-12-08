@@ -16,8 +16,9 @@
 namespace rsv
 {
 	//"Scenes" panel and the viewport progress overlay.
-	//It owns a NetworkClient and tracks one slot per scene (unloaded / loading / loaded). Nothing is
-	//requested until the user presses Load, Load all or VIEW ALL: those also connect on demand.
+	//It owns a NetworkClient and tracks one slot per scene (unloaded / loading / loaded). BaseRunner
+	//calls RequestAllScenes() once at startup so all slots stream in the background; the same
+	//request path is reused by Load, Load all and VIEW ALL, which also connect on demand.
 	//The renderer polls GetSelectedScene()/IsViewingAll() every frame.
 	//
 	//The panel never touches meshes. PumpFinishedScenes() runs on the render thread and hands each
@@ -49,10 +50,17 @@ namespace rsv
 			NetworkClient& GetClient() noexcept;
 			const NetworkClient& GetClient() const noexcept;
 
+			//Requests every slot that is still unloaded, used to prefetch all scenes at startup.
+			void RequestAllScenes();
+
 			//Viewport state polled by the renderer.
 			int GetSelectedScene() const noexcept;
 			bool IsViewingAll() const noexcept;
 			bool IsSceneLoaded(ui32 sceneId) const noexcept;
+			bool IsSceneLoading(ui32 sceneId) const noexcept;
+			ui32 GetLoadedSceneCount() const noexcept;
+			f32 GetSceneProgress(ui32 sceneId) const noexcept;
+			f32 GetOverallProgress() const noexcept;
 			bool IsViewAllReady() const noexcept;
 
 		private:

@@ -110,6 +110,7 @@
     <ClCompile Include="Source\RSV\UI\UIManager.cpp" />
     <ClCompile Include="Source\RSV\UI\UIFPSCounter.cpp" />
 	<ClCompile Include="Source\RSV\UI\UIThreadProgress.cpp" />
+	<ClCompile Include="Source\RSV\UI\UIViewportProgress.cpp" />
     <ClCompile Include="Source\RSV\Resource\TextureLoader.cpp" />
     <ClCompile Include="Source\RSV\Resource\Texture.cpp" />
 	<ClCompile Include="Source\RSV\Threading\Threader.cpp" />
@@ -149,6 +150,7 @@
     <ClInclude Include="Include\RSV\UI\UIManager.h" />
     <ClInclude Include="Include\RSV\UI\UIFPSCounter.h" />
 	<ClInclude Include="Include\RSV\UI\UIThreadProgress.h" />
+    <ClInclude Include="Include\RSV\UI\UIViewportProgress.h" />
     <ClInclude Include="Include\RSV\Resource\TextureLoader.h" />
     <ClInclude Include="Include\RSV\Resource\Texture.h" />
     <ClInclude Include="Include\RSV\Input\InputSystem.h" />
