@@ -7,7 +7,6 @@
 #include <RSV/Graphics/Shader.h>
 #include <RSV/Scene/Camera.h>
 #include <RSV/UI/UIManager.h>
-#include <RSV/Resource/TextureLoader.h>
 #include <RSV/Controller/CameraController.h>
 #include <array>
 #include <chrono>
@@ -62,10 +61,12 @@ namespace rsv
 
 			void CreateScene();
 			void CreateUI();
+			std::shared_ptr<rsv::Texture> CreateSceneThumbnail(ui32 sceneId, i32 width, i32 height);
 			void UploadParsedModels();
 			void Update(f32 deltaTime);
 			void Render();
-			void RenderSceneSlot(ui32 sceneId);
+			//Camera is passed to rendering the scene slots since the preview camera is used to render the scene thumbnail
+			void RenderSceneSlot(ui32 sceneId, const Camera& camera);
 			void ClearSceneSlot(ui32 sceneId);
 
 		private:
@@ -73,11 +74,10 @@ namespace rsv
 			Window m_window;
 			Renderer m_renderer{};
 			Camera m_camera;
+			Camera m_scenePreviewCamera;
 
 			//For creating the IMGUI panels
 			UIManager m_uiManager;
-			//For creating the thumbnails on the scenes
-			TextureLoader m_textureLoader;
 			//For camera inputs
 			CameraController m_cameraController;
 

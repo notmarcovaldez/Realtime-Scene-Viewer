@@ -3,6 +3,7 @@
 #include <RSV/Network/SceneStreamPanel.h>
 #include <RSV/Resource/ObjLoader.h>
 #include <RSV/Threading/Threader.h>
+#include <RSV/Resource/Texture.h>
 #include <exception>
 #include <filesystem>
 #include <iostream>
@@ -11,12 +12,14 @@
 #include <RSV/UI/UIFPSCounter.h>
 #include <RSV/UI/UIThreadProgress.h>
 #include <RSV/UI/UIViewportProgress.h>
+#include <glad/glad.h>
 
 using namespace rsv;
 
 rsv::BaseRunner::BaseRunner() :
 	m_window(WindowWidth, WindowHeight, "Realtime Scene Viewer"),
-	m_camera({ 0.0f, 4.0f, 9.0f }, { 0.0f, 1.0f, 0.0f }, MathUtility::ToRadians(45.0f), m_window.GetAspectRatio()),
+	m_camera({ 0.0f, 6.0f, 20.0f }, { 0.0f, 1.0f, 0.0f }, MathUtility::ToRadians(45.0f), m_window.GetAspectRatio()),
+	m_scenePreviewCamera({ 0.0f, 6.0f, 20.0f }, { 0.0f, 1.0f, 0.0f }, MathUtility::ToRadians(45.0f), m_window.GetAspectRatio()),
 	m_uiManager(m_window),
 	m_cameraController(m_camera, m_window, m_uiManager)
 {
@@ -59,7 +62,7 @@ void rsv::BaseRunner::CreateScene()
 
 void rsv::BaseRunner::CreateUI()
 {
-	auto scenePanel = std::make_unique<SceneStreamPanel>(m_textureLoader, "127.0.0.1", NetworkClient::DefaultPort, SceneSlotCount);
+	auto scenePanel = std::make_unique<SceneStreamPanel>("127.0.0.1", NetworkClient::DefaultPort, SceneSlotCount);
 
 	scenePanel->SetSceneReadyCallback([this](DownloadedScene&& scene)
 	{
@@ -115,6 +118,63 @@ void rsv::BaseRunner::CreateUI()
 	m_uiManager.AddUIElement(std::move(viewportProgress));
 }
 
+std::shared_ptr<rsv::Texture> rsv::BaseRunner::CreateSceneThumbnail(ui32 sceneId, i32 width, i32 height)
+{
+	//Create the render target (an image that we will draw onto)
+	auto thumbnail = Texture::CreateRenderTarget(width, height);
+
+	//Copy the current set of viewports and clear colors to restore later
+	GLint prevViewport[4]{};
+	GLfloat prevClearColor[4]{};
+	glGetIntegerv(GL_VIEWPORT, prevViewport);
+	glGetFloatv(GL_COLOR_CLEAR_VALUE, prevClearColor);
+
+	m_renderer.BeginFrame(width, height);
+
+	//Create frame buffers and depth buffers to draw onto the render target
+	GLuint FBO = 0;
+	GLuint depthRBO = 0;
+	glGenFramebuffers(1, &FBO);
+	glBindFramebuffer(GL_FRAMEBUFFER, FBO);
+
+	//Attach the framebuffer onto the thumbnail
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, thumbnail->GetID(), 0);
+	
+	glGenRenderbuffers(1, &depthRBO);
+	glBindRenderbuffer(GL_RENDERBUFFER, depthRBO);
+	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depthRBO);
+
+	//Verify that frame buffer was successfully created
+	if (glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE)
+	{
+		//Set viewport based on the scene panel image dimensions
+		glViewport(0, 0, width, height);
+		glEnable(GL_DEPTH_TEST);
+		glClearColor(0.12f, 0.12f, 0.14f, 1.0f);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+		//Draw the scene but onto the frame buffer instead
+		for (const RenderObject& groundObject : m_renderObjects)
+		{
+			m_renderer.Draw(groundObject, *m_shader, m_scenePreviewCamera);
+		}
+
+		RenderSceneSlot(sceneId, m_scenePreviewCamera);
+	}
+
+	//Restore main FBO and RBO and clean up the bindings
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glViewport(prevViewport[0], prevViewport[1], prevViewport[2], prevViewport[3]);
+	glClearColor(prevClearColor[0], prevClearColor[1], prevClearColor[2], prevClearColor[3]);
+
+	glDeleteRenderbuffers(1, &depthRBO);
+	glDeleteFramebuffers(1, &FBO);
+
+	//Return the created image, which will be used to place onto the scene thumbnail
+	return thumbnail;
+}
+
 void rsv::BaseRunner::UploadParsedModels()
 {
 	for (ui32 i = 0; i < MaxUploadsPerFrame; i++)
@@ -149,6 +209,13 @@ void rsv::BaseRunner::UploadParsedModels()
 
 		slot.renderObjects.push_back(object);
 		slot.meshes.push_back(std::move(mesh));
+
+		//Create the scene thumbnails and place it on the scene panel once the models have loaded
+		if (m_scenePanel != nullptr)
+		{
+			auto thumbnail = CreateSceneThumbnail(parsed.sceneId, 192, 108);
+			m_scenePanel->SetSceneThumbnail(parsed.sceneId, std::move(thumbnail));
+		}
 	}
 }
 
@@ -165,7 +232,7 @@ void rsv::BaseRunner::ClearSceneSlot(ui32 sceneId)
 	slot.generation++;
 }
 
-void rsv::BaseRunner::RenderSceneSlot(ui32 sceneId)
+void rsv::BaseRunner::RenderSceneSlot(ui32 sceneId, const Camera& camera)
 {
 	if (sceneId >= SceneSlotCount)
 	{
@@ -174,13 +241,12 @@ void rsv::BaseRunner::RenderSceneSlot(ui32 sceneId)
 
 	for (const RenderObject& object : m_sceneSlots[sceneId].renderObjects)
 	{
-		m_renderer.Draw(object, *m_shader, m_camera);
+		m_renderer.Draw(object, *m_shader, camera);
 	}
 }
 
 void rsv::BaseRunner::Update(f32 deltaTime)
 {
-	m_textureLoader.ProcessLoadedImages();
 	m_cameraController.Update(deltaTime);
 	UploadParsedModels();
 }
@@ -204,7 +270,7 @@ void rsv::BaseRunner::Render()
 			{
 				for (ui32 sceneId = 0; sceneId < SceneSlotCount; sceneId++)
 				{
-					RenderSceneSlot(sceneId);
+					RenderSceneSlot(sceneId, m_camera);
 				}
 
 				if (m_viewportProgress != nullptr)
@@ -228,7 +294,7 @@ void rsv::BaseRunner::Render()
 
 				if (m_scenePanel->IsSceneLoaded(sceneId))
 				{
-					RenderSceneSlot(sceneId);
+					RenderSceneSlot(sceneId, m_camera);
 
 					if (m_viewportProgress != nullptr)
 					{
