@@ -10,7 +10,7 @@ Threader::Threader()
 Threader::~Threader()
 {
     {
-        lock_guard<mutex> lock(queueMutex);
+        std::lock_guard<std::mutex> lock(queueMutex);
         stopping = true;
 
         //Tasks that never started are dropped so closing the app doesnt wait on every queued load
@@ -19,7 +19,7 @@ Threader::~Threader()
 
     condition.notify_all();
 
-    for (thread& worker : workerThreads)
+    for (std::thread& worker : workerThreads)
     {
         if (worker.joinable())
             worker.join();
@@ -28,7 +28,7 @@ Threader::~Threader()
 
 void Threader::init()
 {
-	maxThreads = thread::hardware_concurrency();
+	maxThreads = std::thread::hardware_concurrency();
 	if(maxThreads == 0) //just in case the func fails
 		maxThreads = 4;
 
@@ -46,9 +46,9 @@ void Threader::workerLoop()
 {
     while (true)
     {
-        function<void()> task;
+        std::function<void()> task;
         {
-            unique_lock<mutex> lock(queueMutex);
+            std::unique_lock<std::mutex> lock(queueMutex);
 
             condition.wait(lock, [this]
                 {
@@ -66,21 +66,21 @@ void Threader::workerLoop()
         {
             task();
         }
-        catch (const exception& e)
+        catch (const std::exception& e)
         {
-            cerr << "Task exception: "
+            std::cerr << "Task exception: "
                 << e.what() << '\n';
         }
         catch (...)
         {
-            cerr << "Unknown task exception\n";
+            std::cerr << "Unknown task exception\n";
         }
     }
 }
 
 void Threader::onTaskComplete()
 {
-    lock_guard<mutex> lock(queueMutex);
+    std::lock_guard<std::mutex> lock(queueMutex);
 
     completedTasks++;
 
@@ -91,20 +91,20 @@ void Threader::onTaskComplete()
     }
 }
 
-void Threader::addTask(function<void()> task)
+void Threader::addTask(std::function<void()> task)
 {
     {
-        lock_guard<mutex> lock(queueMutex);
+        std::lock_guard<std::mutex> lock(queueMutex);
 
         if (stopping)
-            throw runtime_error
+            throw std::runtime_error
             (
                 "Cannot add tasks to a stopping Threader."
             );
 
         totalTasks++;
 
-		cout << "[THREADER] Adding task. Total tasks: " << totalTasks.load() << endl;
+        std::cout << "[THREADER] Adding task. Total tasks: " << totalTasks.load() << std::endl;
 
         taskQueue.push
         (
@@ -130,7 +130,7 @@ void Threader::addTask(function<void()> task)
 
 float Threader::getProgress() const
 {
-    lock_guard<mutex> lock(queueMutex);
+    std::lock_guard<std::mutex> lock(queueMutex);
 
     int total = totalTasks.load();
 

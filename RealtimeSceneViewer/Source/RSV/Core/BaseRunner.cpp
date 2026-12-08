@@ -170,6 +170,7 @@ void rsv::BaseRunner::RenderSceneSlot(ui32 sceneId)
 
 void rsv::BaseRunner::Update(f32 deltaTime)
 {
+	m_textureLoader.ProcessLoadedImages();
 	m_cameraController.Update(deltaTime);
 	UploadParsedModels();
 }

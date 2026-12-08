@@ -48,18 +48,27 @@ rsv::SceneStreamPanel::SceneStreamPanel(TextureLoader& textureLoader, std::strin
 	std::memcpy(m_hostBuffer, m_host.data(), length);
 	m_hostBuffer[length] = '\0';
 
-	//Loads thumbnail when stream panel is created
+	//Threading the loading of the thumbnails when the scene panel is created
+	//Since images can take a while to load
 	//Though, if images arent valid, default to no image
 	for (ui32 sceneId = 0; sceneId < m_sceneCount; ++sceneId)
 	{
 		//Names are hardcoded since the images are static anyway
-		std::string path = "Assets/Thumbnails/thumbnail" + std::to_string(sceneId + 1) + ".png";
-		m_slots[sceneId].sceneThumbnail = m_textureLoader.LoadImageAsTexture(path);
+		std::string filePath = "Assets/Thumbnails/thumbnail" + std::to_string(sceneId + 1) + ".png";
+		m_textureLoader.LoadImageAsTextureAsync(filePath, [this, alive = m_isAlive, sceneId](std::shared_ptr<Texture> texture)
+		{
+			if (!(*alive) || sceneId >= m_sceneCount)
+			{
+				return;
+			}
+			m_slots[sceneId].sceneThumbnail = std::move(texture);
+		});
 	}
 }
 
 rsv::SceneStreamPanel::~SceneStreamPanel()
 {
+	*m_isAlive = false;
 	m_client.Disconnect();
 }
 

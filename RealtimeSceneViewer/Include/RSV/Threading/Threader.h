@@ -10,8 +10,6 @@
 #include <stdexcept>
 #include <atomic>
 
-using namespace std;
-
 namespace rsv
 {
 	/*
@@ -36,13 +34,13 @@ namespace rsv
 		private:
 			unsigned int maxThreads;
 
-			vector<thread> workerThreads;
-			queue<function<void()>> taskQueue;
-			mutable mutex queueMutex;
-			condition_variable condition;
+			std::vector<std::thread> workerThreads;
+			std::queue<std::function<void()>> taskQueue;
+			mutable std::mutex queueMutex;
+			std::condition_variable condition;
 
-			atomic<int> totalTasks = 0;
-			atomic<int> completedTasks = 0;
+			std::atomic<int> totalTasks = 0;
+			std::atomic<int> completedTasks = 0;
 
 			bool stopping = false;
 
@@ -59,11 +57,11 @@ namespace rsv
 				return instance;
 			}
 
-			void addTask(function<void()> task);
+			void addTask(std::function<void()> task);
 			float getProgress() const;
 			bool hasActiveTasks() const
 			{
-				lock_guard<mutex> lock(queueMutex);
+				std::lock_guard<std::mutex> lock(queueMutex);
 				return totalTasks.load() > completedTasks.load();
 			}
 			unsigned int getMaxThreads() const 

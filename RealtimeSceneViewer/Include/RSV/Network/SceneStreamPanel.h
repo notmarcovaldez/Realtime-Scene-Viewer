@@ -102,6 +102,7 @@ namespace rsv
 			std::chrono::steady_clock::time_point m_lastRequestAttempt{};
 			SceneReadyCallback m_onSceneReady{};
 			SceneUnloadedCallback m_onSceneUnloaded{};
+			std::shared_ptr<bool> m_isAlive{ std::make_shared<bool>(true) };
 
 			//For scene thumbnails
 			TextureLoader& m_textureLoader;

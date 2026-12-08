@@ -2,6 +2,7 @@
 #define NOMINMAX
 
 #include <RSV/Resource/TextureLoader.h>
+#include <RSV/Threading/Threader.h>
 
 #include <iostream>
 #include <windows.h>
@@ -14,6 +15,7 @@
 
 namespace rsv
 {
+	//Image to read doesn't need locks since the images are separate from each other and dont interfere with each others reading
 	ReadImage TextureLoader::ImageToRead(const std::string& filePath)
 	{
 		ReadImage result{};
@@ -117,6 +119,90 @@ namespace rsv
 		return texture;
 	}
 
+	void TextureLoader::LoadImageAsTextureAsync(const std::string& filePath, TextureLoadedCallback onLoaded)
+	{
+		//If the image already exists, then return
+		auto iterator = m_cache.find(filePath);
+		if (iterator != m_cache.end())
+		{
+			if (auto existing = iterator->second.lock())
+			{
+				if (onLoaded)
+				{
+					onLoaded(existing);
+				}
+				return;
+			}
+		}
+
+		//Pass the loading of the textures onto a worker thread to not delay main thread tasks
+		Threader::getInstance().addTask([queue = m_loadingQueue, filePath, callback = std::move(onLoaded)]() mutable
+		{
+			LoadingImage completedImage{};
+			completedImage.filePath = filePath;
+			completedImage.image = ImageToRead(filePath);
+			completedImage.callback = std::move(callback);
+
+			//Queue is a shared resource (or critical section) when loading the images since each image is placed on the queue for loading
+			//Lock is removed when this function is finished
+			std::lock_guard<std::mutex> lock{ queue->mutex };
+			queue->images.push_back(std::move(completedImage));
+		});
+	}
+
+	void TextureLoader::ProcessLoadedImages()
+	{
+		//Lock access to the loading queue so only one thread accesses it at a time
+		std::vector<LoadingImage> loadedImages;
+		{
+			std::lock_guard<std::mutex> lock{ m_loadingQueue->mutex };
+			//Allows faster loading
+			loadedImages.swap(m_loadingQueue->images);
+		}
+
+		for (LoadingImage& item : loadedImages)
+		{
+			//Checks if the image first is valid
+			if (!item.image.IsValid())
+			{
+				if (item.callback)
+				{
+					item.callback(nullptr);
+				}
+				continue;
+			}
+
+			//Checks if the image already exists
+			std::shared_ptr<Texture> texture = nullptr;
+			auto iterator = m_cache.find(item.filePath);
+			if (iterator != m_cache.end())
+			{
+				texture = iterator->second.lock();
+			}
+
+			//If it doesnt exist, then create a texture using the image info 
+			if (!texture)
+			{
+				texture = std::make_shared<Texture>(item.image.width, item.image.height, item.image.rgbaPixels.data());
+				//If it is valid, then create the texture and store it in the cache
+				if (texture->IsValid())
+				{
+					m_cache[item.filePath] = texture;
+				}
+				//If it is invalid, set it to null
+				else
+				{
+					texture = nullptr;
+				}
+			}
+
+			if (item.callback)
+			{
+				item.callback(texture);
+			}
+		}
+	}
+
 	void TextureLoader::ClearUnusedTextures()
 	{
 		for (auto iterator = m_cache.begin(); iterator != m_cache.end(); )
@@ -134,6 +220,16 @@ namespace rsv
 
 	void TextureLoader::ClearCache()
 	{
+		//Ensure the calls are cleared
+		{
+			std::lock_guard<std::mutex> lock{ m_loadingQueue->mutex };
+			m_loadingQueue->images.clear();
+		}
 		m_cache.clear();
+	}
+
+	TextureLoader::~TextureLoader()
+	{
+		ClearCache();
 	}
 }
