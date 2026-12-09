@@ -151,9 +151,9 @@ std::shared_ptr<rsv::Texture> rsv::BaseRunner::CreateSceneThumbnail(ui32 sceneId
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 		//Draw the scene but onto the frame buffer instead
-		for (const RenderObject& groundObject : m_renderObjects)
+		for (const RenderObject& object : m_renderObjects)
 		{
-			m_renderer.Draw(groundObject, *m_shader, m_scenePreviewCamera);
+			m_renderer.Draw(object, *m_shader, m_scenePreviewCamera);
 		}
 
 		RenderSceneSlot(sceneId, m_scenePreviewCamera);
