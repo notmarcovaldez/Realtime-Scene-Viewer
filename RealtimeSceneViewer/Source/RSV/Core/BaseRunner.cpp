@@ -26,7 +26,6 @@ rsv::BaseRunner::BaseRunner() :
 	m_renderer.Initialize();
 	m_shader = std::make_unique<Shader>("Assets/Shaders/basic.vert", "Assets/Shaders/basic.frag");
 	CreateScene();
-	CreateUI();
 	m_window.Show();
 }
 
@@ -58,44 +57,41 @@ void rsv::BaseRunner::CreateScene()
 	ground.model = Matrix4x4::Translate({ 0.0f, -5.0f, 0.0f });
 	ground.color = { 0.45f, 0.45f, 0.5f };
 	m_renderObjects.push_back(ground);
-}
 
-void rsv::BaseRunner::CreateUI()
-{
 	auto scenePanel = std::make_unique<SceneStreamPanel>("127.0.0.1", NetworkClient::DefaultPort, SceneSlotCount);
 
 	scenePanel->SetSceneReadyCallback([this](DownloadedScene&& scene)
-	{
-		if (scene.sceneId >= SceneSlotCount)
 		{
-			return;
-		}
-
-		//A scene can be streamed again after an unload, never keep stale meshes around.
-		ClearSceneSlot(scene.sceneId);
-
-		SceneSlotRenderData& slot = m_sceneSlots[scene.sceneId];
-
-		for (DownloadedModelInstance& model : scene.models)
-		{
-			Threader::getInstance().addTask([queue = m_parsedModels, sceneId = scene.sceneId, generation = slot.generation, matrix = model.BuildModelMatrix(), name = model.modelName, objData = std::move(model.objData)]()
+			if (scene.sceneId >= SceneSlotCount)
 			{
-				ParsedModel parsed{};
-				parsed.sceneId = sceneId;
-				parsed.generation = generation;
-				parsed.data = ObjLoader::LoadFromMemory(std::string(objData.begin(), objData.end()), name);
-				parsed.model = matrix;
+				return;
+			}
 
-				std::lock_guard<std::mutex> lock{ queue->mutex };
-				queue->models.push_back(std::move(parsed));
-			});
-		}
-	});
+			//A scene can be streamed again after an unload, never keep stale meshes around.
+			ClearSceneSlot(scene.sceneId);
+
+			SceneSlotRenderData& slot = m_sceneSlots[scene.sceneId];
+
+			for (DownloadedModelInstance& model : scene.models)
+			{
+				Threader::getInstance().addTask([queue = m_parsedModels, sceneId = scene.sceneId, generation = slot.generation, matrix = model.BuildModelMatrix(), name = model.modelName, objData = std::move(model.objData)]()
+					{
+						ParsedModel parsed{};
+						parsed.sceneId = sceneId;
+						parsed.generation = generation;
+						parsed.data = ObjLoader::LoadFromMemory(std::string(objData.begin(), objData.end()), name);
+						parsed.model = matrix;
+
+						std::lock_guard<std::mutex> lock{ queue->mutex };
+						queue->models.push_back(std::move(parsed));
+					});
+			}
+		});
 
 	scenePanel->SetSceneUnloadedCallback([this](ui32 sceneId)
-	{
-		ClearSceneSlot(sceneId);
-	});
+		{
+			ClearSceneSlot(sceneId);
+		});
 
 	m_scenePanel = scenePanel.get();
 

@@ -60,7 +60,6 @@ namespace rsv
 			};
 
 			void CreateScene();
-			void CreateUI();
 			std::shared_ptr<rsv::Texture> CreateSceneThumbnail(ui32 sceneId, i32 width, i32 height);
 			void UploadParsedModels();
 			void Update(f32 deltaTime);
